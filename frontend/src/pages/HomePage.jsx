@@ -1,4 +1,5 @@
 import { Link } from 'react-router-dom';
+import { useEffect, useRef } from 'react';
 import { CalendarDays, Newspaper, Lightbulb, Megaphone, Users, ArrowRight, ChevronRight, Star, Crown } from 'lucide-react';
 import { supabase } from '../lib/supabase.js';
 import { useSupabaseQuery } from '../hooks/useSupabaseQuery.js';
@@ -8,6 +9,7 @@ import MonthCalendar from '../components/MonthCalendar.jsx';
 import HeroDecor from '../components/HeroDecor.jsx';
 import FeatureIllustration from '../components/FeatureIllustration.jsx';
 import StarCluster from '../components/StarCluster.jsx';
+import Icon3D from '../components/Icon3D.jsx';
 import { SkeletonLines } from '../components/Skeleton.jsx';
 import '../styles/home.css';
 
@@ -26,6 +28,37 @@ const FUNCIONALIDADES = [
 export default function HomePage() {
   usePageMeta({ descricao: 'Painel do Grêmio Estudantil com compromissos, avisos e notícias da Chapa Connecta.' });
   const agora = new Date().toISOString();
+  const heroRef = useRef(null);
+
+  useEffect(() => {
+    const hero = heroRef.current;
+    const pontoFino = window.matchMedia('(hover: hover) and (pointer: fine) and (min-width: 1000px) and (prefers-reduced-motion: no-preference)');
+    if (!hero || !pontoFino.matches) return undefined;
+    let quadro = 0;
+
+    function mover(evento) {
+      cancelAnimationFrame(quadro);
+      quadro = requestAnimationFrame(() => {
+        const area = hero.getBoundingClientRect();
+        const x = (evento.clientX - area.left) / area.width - 0.5;
+        const y = (evento.clientY - area.top) / area.height - 0.5;
+        hero.style.setProperty('--px', `${(x * -10).toFixed(1)}px`);
+        hero.style.setProperty('--py', `${(y * -8).toFixed(1)}px`);
+      });
+    }
+    function restaurar() {
+      cancelAnimationFrame(quadro);
+      hero.style.setProperty('--px', '0px');
+      hero.style.setProperty('--py', '0px');
+    }
+    hero.addEventListener('pointermove', mover);
+    hero.addEventListener('pointerleave', restaurar);
+    return () => {
+      cancelAnimationFrame(quadro);
+      hero.removeEventListener('pointermove', mover);
+      hero.removeEventListener('pointerleave', restaurar);
+    };
+  }, []);
 
   const proximos = useSupabaseQuery(
     () => supabase.from('eventos').select('*').gte('inicio', agora).order('inicio').limit(4),
@@ -46,7 +79,7 @@ export default function HomePage() {
 
   return (
     <div className="home">
-      <section className="hero" aria-labelledby="titulo-inicio">
+      <section className="hero" aria-labelledby="titulo-inicio" ref={heroRef}>
         <HeroDecor />
         <div className="hero-copy">
           <p className="hero-badge"><Star size={16} aria-hidden="true" /> Grêmio Estudantil</p>
@@ -64,35 +97,42 @@ export default function HomePage() {
         </div>
 
         <div className="hero-cards" aria-label="Destaques">
-          <Link to="/calendario" className="float-card float-card-a">
-            <span className="float-card-icon tone-blue"><CalendarDays size={20} aria-hidden="true" /></span>
-            <span className="float-card-label">Próximo evento</span>
-            {proximos.loading && <SkeletonLines linhas={2} />}
-            {!proximos.loading && evento && <strong>{evento.titulo}</strong>}
-            {!proximos.loading && evento && <span className="muted">{formatarData(evento.inicio)}, {formatarHora(evento.inicio)}</span>}
-            {!proximos.loading && !evento && <span className="muted">Nenhum evento cadastrado</span>}
+          <Link to="/calendario" className="float-card float-card-a" style={{ '--delay': 0 }}>
+            <span className="float-body">
+              <span className="float-card-head">
+                <Icon3D tipo="calendario" size={58} />
+                <span className="float-card-label">Próximo evento</span>
+              </span>
+              {proximos.loading && <SkeletonLines linhas={2} />}
+              {!proximos.loading && evento && <strong>{evento.titulo}</strong>}
+              {!proximos.loading && evento && <span className="muted">{formatarData(evento.inicio)}, {formatarHora(evento.inicio)}</span>}
+              {!proximos.loading && !evento && <span className="muted">Nenhum evento cadastrado</span>}
+            </span>
           </Link>
 
-          <Link to={destaqueNoticia ? `/jornal/${destaqueNoticia.id}` : '/jornal'} className="float-card float-card-b">
-            <span className="float-card-icon tone-pink"><Newspaper size={20} aria-hidden="true" /></span>
-            <span className="float-card-label">Última notícia</span>
-            {noticia.loading && <SkeletonLines linhas={2} />}
-            {!noticia.loading && destaqueNoticia && <strong>{destaqueNoticia.titulo}</strong>}
-            {!noticia.loading && !destaqueNoticia && <span className="muted">Nenhuma notícia publicada</span>}
+          <Link to={destaqueNoticia ? `/jornal/${destaqueNoticia.id}` : '/jornal'} className="float-card float-card-b" style={{ '--delay': 1 }}>
+            <span className="float-body">
+              <span className="float-card-head">
+                <Icon3D tipo="jornal" size={58} />
+                <span className="float-card-label">Última notícia</span>
+              </span>
+              {noticia.loading && <SkeletonLines linhas={2} />}
+              {!noticia.loading && destaqueNoticia && <strong>{destaqueNoticia.titulo}</strong>}
+              {!noticia.loading && !destaqueNoticia && <span className="muted">Nenhuma notícia publicada</span>}
+            </span>
           </Link>
 
-          <Link to="/propostas" className="float-card float-card-c">
-            <span className="float-card-icon tone-yellow"><Lightbulb size={20} aria-hidden="true" /></span>
-            <span className="float-card-label">Proposta em destaque</span>
-            {proposta.loading && <SkeletonLines linhas={2} />}
-            {!proposta.loading && destaqueProposta && <strong>{destaqueProposta.titulo}</strong>}
-            {!proposta.loading && !destaqueProposta && <span className="muted">Nenhuma proposta publicada</span>}
+          <Link to="/propostas" className="float-card float-card-c" style={{ '--delay': 2 }}>
+            <span className="float-body">
+              <span className="float-card-head">
+                <Icon3D tipo="proposta" size={58} />
+                <span className="float-card-label">Proposta em destaque</span>
+              </span>
+              {proposta.loading && <SkeletonLines linhas={2} />}
+              {!proposta.loading && destaqueProposta && <strong>{destaqueProposta.titulo}</strong>}
+              {!proposta.loading && !destaqueProposta && <span className="muted">Nenhuma proposta publicada</span>}
+            </span>
           </Link>
-
-          <span className="hero-star hero-star-1" aria-hidden="true" />
-          <span className="hero-star hero-star-2" aria-hidden="true" />
-          <span className="hero-star hero-star-3" aria-hidden="true" />
-          <span className="hero-dot" aria-hidden="true" />
         </div>
       </section>
 
