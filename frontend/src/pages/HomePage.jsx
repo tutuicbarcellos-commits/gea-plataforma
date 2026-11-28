@@ -1,6 +1,6 @@
 import { Link } from 'react-router-dom';
 import { useEffect, useRef } from 'react';
-import { CalendarDays, Newspaper, Lightbulb, Megaphone, Users, ArrowRight, ChevronRight, Star, Crown } from 'lucide-react';
+import { CalendarDays, ChevronRight, Star, Crown } from 'lucide-react';
 import { supabase } from '../lib/supabase.js';
 import { useSupabaseQuery } from '../hooks/useSupabaseQuery.js';
 import { usePageMeta } from '../hooks/usePageMeta.js';
@@ -21,8 +21,8 @@ const formatarHora = (valor) =>
 const FUNCIONALIDADES = [
   { to: '/calendario', titulo: 'Eventos', texto: 'Compromissos, avaliações e entregas.', tipo: 'eventos', cor: 'azul' },
   { to: '/coordenacao', titulo: 'Comunicados', texto: 'Avisos da coordenação e do Grêmio.', tipo: 'comunicados', cor: 'ciano' },
-  { to: '/propostas', titulo: 'Propostas', texto: 'Ideias apresentadas pelo Grêmio.', tipo: 'propostas', cor: 'amarelo' },
-  { to: '/participacao', titulo: 'Participe', texto: 'Envie sugestões e dúvidas.', tipo: 'participe', cor: 'rosa' },
+  { to: '/participacao', titulo: 'Central de sugestões', texto: 'Envie e acompanhe suas sugestões.', tipo: 'sugestoes', cor: 'amarelo' },
+  { to: '/apresentacao', titulo: 'Sobre o GEA', texto: 'Conheça o Grêmio Estudantil.', tipo: 'participe', cor: 'rosa' },
 ];
 
 export default function HomePage() {
@@ -68,14 +68,9 @@ export default function HomePage() {
     () => supabase.from('noticias').select('id, titulo, resumo, publicado_em').eq('publicado', true).order('publicado_em', { ascending: false }).limit(1),
     [],
   );
-  const proposta = useSupabaseQuery(
-    () => supabase.from('propostas').select('id, titulo, descricao').eq('publicada', true).order('criado_em', { ascending: false }).limit(1),
-    [],
-  );
 
   const evento = proximos.data?.[0];
   const destaqueNoticia = noticia.data?.[0];
-  const destaqueProposta = proposta.data?.[0];
 
   return (
     <div className="home">
@@ -91,7 +86,7 @@ export default function HomePage() {
             A plataforma do Grêmio Estudantil para você ficar por dentro, participar e fazer a diferença.
           </p>
           <div className="hero-actions">
-            <Link className="button button-primary" to="/propostas">Ver propostas <ArrowRight size={18} aria-hidden="true" /></Link>
+            <a className="button button-primary" href="#funcionalidades">Explorar plataforma</a>
             <Link className="button button-outline" to="/calendario"><CalendarDays size={18} aria-hidden="true" /> Explorar calendário</Link>
           </div>
         </div>
@@ -121,22 +116,10 @@ export default function HomePage() {
               {!noticia.loading && !destaqueNoticia && <span className="muted">Nenhuma notícia publicada</span>}
             </span>
           </Link>
-
-          <Link to="/propostas" className="float-card float-card-c" style={{ '--delay': 2 }}>
-            <span className="float-body">
-              <span className="float-card-head">
-                <Icon3D tipo="proposta" size={58} />
-                <span className="float-card-label">Proposta em destaque</span>
-              </span>
-              {proposta.loading && <SkeletonLines linhas={2} />}
-              {!proposta.loading && destaqueProposta && <strong>{destaqueProposta.titulo}</strong>}
-              {!proposta.loading && !destaqueProposta && <span className="muted">Nenhuma proposta publicada</span>}
-            </span>
-          </Link>
         </div>
       </section>
 
-      <section className="feature-row" aria-label="Funcionalidades">
+      <section id="funcionalidades" tabIndex={-1} className="feature-row" aria-label="Funcionalidades">
         {FUNCIONALIDADES.map(({ to, titulo, texto, tipo, cor }) => (
           <Link key={to} to={to} className={`feature-card cor-${cor}`}>
             <span className="feature-illustration"><FeatureIllustration tipo={tipo} /></span>
@@ -166,8 +149,8 @@ export default function HomePage() {
             <StarCluster />
             <span className="invite-crown"><Crown size={26} aria-hidden="true" /></span>
             <h2>Juntos por uma escola ainda melhor!</h2>
-            <p>Com a Chapa Conecta, sua voz tem mais força. Envie dúvidas e sugestões e acompanhe as propostas e os projetos.</p>
-            <Link to="/participacao" className="button button-light">Conheça a Chapa</Link>
+            <p>Com a Chapa Conecta, sua voz tem mais força. Envie sugestões e acompanhe as atualizações do Grêmio.</p>
+            <Link to="/apresentacao" className="button button-light">Conheça a Chapa</Link>
           </section>
 
           <section className="side-card" aria-labelledby="titulo-agenda">
@@ -192,7 +175,7 @@ export default function HomePage() {
           <section className="side-card side-suggestion">
             <h2>Tem alguma sugestão?</h2>
             <p>Sua opinião ajuda a construir uma escola melhor para todos.</p>
-            <Link to="/participacao" className="button button-outline">Ir para participação</Link>
+            <Link to="/participacao" className="button button-outline">Abrir central de sugestões</Link>
           </section>
         </aside>
       </div>

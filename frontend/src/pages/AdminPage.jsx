@@ -5,7 +5,8 @@ import { supabase } from '../lib/supabase.js';
 import Feedback from '../components/Feedback.jsx';
 import { CATEGORIAS } from '../lib/categorias.js';
 import ListaGerenciavel from '../components/ListaGerenciavel.jsx';
-import { PropostaForm, ProjetoForm, ApresentacaoForm } from '../components/admin/FormulariosInstitucionais.jsx';
+import SugestoesAdmin from '../components/admin/SugestoesAdmin.jsx';
+import { ApresentacaoForm } from '../components/admin/FormulariosInstitucionais.jsx';
 
 const sucesso = (texto) => ({ tipo: 'sucesso', texto });
 const erro = (texto) => ({ tipo: 'erro', texto });
@@ -228,6 +229,7 @@ function CoordenacaoForm() {
 }
 
 const SECOES = [
+  { id: 'sugestoes', rotulo: 'Sugestões' },
   { id: 'publicar', rotulo: 'Publicar conteúdo' },
   { id: 'institucional', rotulo: 'Páginas institucionais' },
   { id: 'coordenacao', rotulo: 'Coordenação' },
@@ -251,6 +253,8 @@ export default function AdminPage() {
         <h1>Painel administrativo</h1>
         <p className="muted">Área restrita. As alterações aparecem no site assim que forem salvas.</p>
 
+        <SugestoesAdmin />
+
         <section id="publicar" className="admin-section" aria-labelledby="t-publicar">
           <h2 id="t-publicar" className="section-title">Publicar conteúdo</h2>
           <div className="admin-grid">
@@ -264,8 +268,6 @@ export default function AdminPage() {
           <h2 id="t-institucional" className="section-title">Páginas institucionais</h2>
           <div className="admin-grid">
             <ApresentacaoForm />
-            <PropostaForm />
-            <ProjetoForm />
           </div>
         </section>
 
@@ -283,8 +285,6 @@ export default function AdminPage() {
             <ListaGerenciavel titulo="Notícias" tabela="noticias" campoTitulo="titulo" campoPublicado="publicado" campoData="criado_em" ordem="criado_em" />
             <ListaGerenciavel titulo="Compromissos" tabela="eventos" campoTitulo="titulo" campoData="inicio" ordem="inicio" ascendente />
             <ListaGerenciavel titulo="Comunicados" tabela="comunicados" campoTitulo="titulo" campoPublicado="publicado" campoData="criado_em" ordem="criado_em" />
-            <ListaGerenciavel titulo="Propostas" tabela="propostas" campoTitulo="titulo" campoPublicado="publicada" campoData="criado_em" ordem="criado_em" />
-            <ListaGerenciavel titulo="Projetos" tabela="projetos" campoTitulo="titulo" campoPublicado="publicado" campoData="criado_em" ordem="criado_em" />
           </div>
         </section>
       </div>

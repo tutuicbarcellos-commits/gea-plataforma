@@ -4,7 +4,7 @@ import { useSupabaseQuery } from '../hooks/useSupabaseQuery.js';
 import { usePageMeta } from '../hooks/usePageMeta.js';
 import EmptyState from '../components/EmptyState.jsx';
 import { SkeletonLines } from '../components/Skeleton.jsx';
-import FormularioSugestao from '../components/FormularioSugestao.jsx';
+import { Link } from 'react-router-dom';
 
 const formatarData = (valor) =>
   new Date(valor).toLocaleDateString('pt-BR', { day: '2-digit', month: 'long' });
@@ -43,7 +43,10 @@ export default function CoordenacaoPage() {
           )}
         </section>
 
-        <FormularioSugestao />
+        <section className="card">
+          <h2>Dúvidas e sugestões</h2>
+          <Link className="button button-primary" to="/participacao">Abrir central de sugestões</Link>
+        </section>
       </div>
 
       <section className="card section-gap" aria-labelledby="comunicados-titulo">

@@ -1,46 +1,59 @@
-import { createContext, useCallback, useContext, useEffect, useState } from 'react';
+import { createContext, useContext, useEffect, useState } from 'react';
 import { supabase } from '../lib/supabase.js';
 
 const AuthContext = createContext(null);
 
 export function AuthProvider({ children }) {
   const [session, setSession] = useState(null);
-  const [perfil, setPerfil] = useState(null);
-  const [carregando, setCarregando] = useState(true);
-  const [erroPerfil, setErroPerfil] = useState(null);
+  const [sessaoPronta, setSessaoPronta] = useState(false);
+  const [consulta, setConsulta] = useState(null);
+  const userId = session?.user?.id;
+  const perfilAtual = consulta?.userId === userId ? consulta : null;
 
-  const carregarPerfil = useCallback(async (userId) => {
-    if (!userId) {
-      setPerfil(null);
-      return;
-    }
-    const { data, error } = await supabase.from('perfis').select('*').eq('id', userId).maybeSingle();
-    setErroPerfil(error ? `${error.code ?? ''} ${error.message}`.trim() : null);
-    setPerfil(data ?? null);
+  useEffect(() => {
+    let ativo = true;
+    let recebeuEvento = false;
+    const atualizarSessao = (novaSessao) => {
+      setSession(novaSessao);
+      setSessaoPronta(true);
+    };
+    supabase.auth.getSession().then(({ data }) => {
+      if (ativo && !recebeuEvento) atualizarSessao(data.session);
+    });
+    const { data: listener } = supabase.auth.onAuthStateChange((_evento, novaSessao) => {
+      recebeuEvento = true;
+      if (ativo) atualizarSessao(novaSessao);
+    });
+    return () => {
+      ativo = false;
+      listener.subscription.unsubscribe();
+    };
   }, []);
 
   useEffect(() => {
-    supabase.auth.getSession().then(async ({ data }) => {
-      setSession(data.session);
-      await carregarPerfil(data.session?.user?.id);
-      setCarregando(false);
+    if (!userId) {
+      setConsulta(null);
+      return undefined;
+    }
+    let ativo = true;
+    supabase.from('perfis').select('*').eq('id', userId).maybeSingle().then(({ data, error }) => {
+      if (ativo) {
+        setConsulta({
+          userId,
+          perfil: data ?? null,
+          erro: error ? [error.code, error.message].filter(Boolean).join(' ') : null,
+        });
+      }
     });
+    return () => { ativo = false; };
+  }, [userId]);
 
-    const { data: listener } = supabase.auth.onAuthStateChange(async (_evento, novaSessao) => {
-      setCarregando(true);
-      setSession(novaSessao);
-      await carregarPerfil(novaSessao?.user?.id);
-      setCarregando(false);
-    });
-
-    return () => listener.subscription.unsubscribe();
-  }, [carregarPerfil]);
-
+  const perfil = perfilAtual?.perfil ?? null;
   const value = {
     session,
     perfil,
-    erroPerfil,
-    carregando,
+    erroPerfil: perfilAtual?.erro ?? null,
+    carregando: !sessaoPronta || Boolean(userId && !perfilAtual),
     usuarioLogado: Boolean(session),
     eAdministrador: perfil?.papel === 'administrador',
     entrar: (email, senha) => supabase.auth.signInWithPassword({ email, password: senha }),

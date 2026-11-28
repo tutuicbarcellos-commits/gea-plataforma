@@ -30,3 +30,23 @@ Pendências:
 
 - Criar o projeto no Supabase e informar a URL e a chave pública (`anon`).
 - Confirmar a arquitetura geral.
+
+## Atualização da Central de sugestões
+
+Para atualizar uma instalação existente, aplique a migração
+`supabase/migrations/0005_central_sugestoes.sql` no banco Supabase antes de
+publicar o frontend. Para uma instalação nova, aplique as migrações em ordem.
+Configure `VITE_SUPABASE_URL` e `VITE_SUPABASE_PUBLISHABLE_KEY` no ambiente
+de build, usando `frontend/.env.example` como referência.
+
+O painel administrativo permite filtrar e atualizar os estados das sugestões e
+ajustar a cota para todos os estudantes. O valor inicial é 3, o valor zero
+suspende envios e alterações de limite se aplicam ao mês em curso. O banco
+bloqueia mensagens idênticas da mesma conta no mesmo mês após normalizar
+maiúsculas e espaços, e exige 30 segundos entre envios aceitos.
+
+Sugestões antigas enviadas pelo formulário público continuam no banco e aparecem
+no painel administrativo. Como o formulário antigo não comprovava a titularidade
+da conta, esses registros não são vinculados a estudantes nem contados na cota.
+As tabelas de propostas e projetos também são preservadas, com acesso público
+removido pelas políticas do banco.

@@ -1,17 +1,11 @@
 import { Link } from 'react-router-dom';
-import { Lightbulb, FolderKanban, Info, MessagesSquare, ShieldCheck } from 'lucide-react';
+import { Info, MessagesSquare, ShieldCheck } from 'lucide-react';
 import { supabase } from '../lib/supabase.js';
 import { useSupabaseQuery } from '../hooks/useSupabaseQuery.js';
 import { usePageMeta } from '../hooks/usePageMeta.js';
 import EmptyState from '../components/EmptyState.jsx';
 import { SkeletonLines } from '../components/Skeleton.jsx';
 import FormularioSugestao from '../components/FormularioSugestao.jsx';
-
-const SITUACOES = {
-  planejado: { rotulo: 'Planejado', classe: 'status-planned' },
-  em_andamento: { rotulo: 'Em andamento', classe: 'status-progress' },
-  concluido: { rotulo: 'Concluído', classe: 'status-done' },
-};
 
 export function ApresentacaoPage() {
   usePageMeta({ titulo: 'Sobre o GEA', descricao: 'Apresentação do Grêmio Estudantil e da Chapa Connecta.' });
@@ -31,89 +25,21 @@ export function ApresentacaoPage() {
   );
 }
 
-export function PropostasPage() {
-  usePageMeta({ titulo: 'Propostas', descricao: 'Propostas estudantis publicadas pelo Grêmio Estudantil.' });
-  const { data, loading, error } = useSupabaseQuery(
-    () => supabase.from('propostas').select('*').eq('publicada', true).order('criado_em', { ascending: false }),
-    [],
-  );
-  const itens = data ?? [];
-
-  return (
-    <div className="container">
-      <h1>Propostas</h1>
-      <p className="muted">Ideias apresentadas pelo Grêmio e pelos estudantes para a comunidade escolar.</p>
-      {loading && <SkeletonLines linhas={3} />}
-      {error && <p className="feedback feedback-erro">Não foi possível carregar as propostas.</p>}
-      {!loading && !error && itens.length === 0 && (
-        <EmptyState icon={Lightbulb} title="Nenhuma proposta publicada" text="As propostas publicadas pelo Grêmio aparecerão aqui." />
-      )}
-      <div className="content-grid">
-        {itens.map((item) => (
-          <article key={item.id} className="content-card">
-            <Lightbulb size={20} aria-hidden="true" className="content-card-icon" />
-            <h2>{item.titulo}</h2>
-            <p>{item.descricao}</p>
-            {item.autor && <span className="muted">Apresentada por {item.autor}</span>}
-          </article>
-        ))}
-      </div>
-    </div>
-  );
-}
-
-export function ProjetosPage() {
-  usePageMeta({ titulo: 'Projetos', descricao: 'Projetos do Grêmio Estudantil e situação de cada um.' });
-  const { data, loading, error } = useSupabaseQuery(
-    () => supabase.from('projetos').select('*').eq('publicado', true).order('criado_em', { ascending: false }),
-    [],
-  );
-  const itens = data ?? [];
-
-  return (
-    <div className="container">
-      <h1>Projetos</h1>
-      <p className="muted">Acompanhe o andamento dos projetos desenvolvidos pelo Grêmio Estudantil.</p>
-      {loading && <SkeletonLines linhas={3} />}
-      {error && <EmptyState icon={FolderKanban} title="Em breve" text="Os projetos do Grêmio vão aparecer aqui." />}
-      {!loading && !error && itens.length === 0 && (
-        <EmptyState icon={FolderKanban} title="Em breve" text="Os projetos do Grêmio vão aparecer aqui." />
-      )}
-      <div className="content-grid">
-        {itens.map((item) => {
-          const situacao = SITUACOES[item.situacao] ?? SITUACOES.em_andamento;
-          return (
-            <article key={item.id} className="content-card">
-              <FolderKanban size={20} aria-hidden="true" className="content-card-icon" />
-              <span className={`status-pill ${situacao.classe}`}>{situacao.rotulo}</span>
-              <h2>{item.titulo}</h2>
-              <p>{item.descricao}</p>
-            </article>
-          );
-        })}
-      </div>
-    </div>
-  );
-}
-
 export function ParticipacaoPage() {
-  usePageMeta({ titulo: 'Participação', descricao: 'Como participar do Grêmio Estudantil e enviar sugestões à Chapa Connecta.' });
+  usePageMeta({ titulo: 'Central de sugestões', descricao: 'Envie sugestões e acompanhe seu andamento.' });
 
   return (
     <div className="container">
-      <h1>Participação estudantil</h1>
-      <p className="muted">Envie dúvidas e sugestões, e acompanhe as propostas e os projetos do Grêmio.</p>
+      <h1>Central de sugestões</h1>
+      <p className="muted">Envie sugestões ao Grêmio e acompanhe o andamento de cada uma.</p>
       <div className="grid-two section-gap">
         <section className="card">
           <MessagesSquare size={22} aria-hidden="true" className="section-icon" />
           <h2>Como participar</h2>
           <p>
-            Use o formulário ao lado para enviar uma dúvida ou sugestão. A mensagem chega somente à administração
-            do Grêmio e não fica publicada no site.
+            Entre com sua conta de estudante para enviar uma sugestão. Somente você e a administração do Grêmio podem ler a mensagem.
           </p>
           <div className="participacao-links">
-            <Link className="text-link" to="/propostas">Ver propostas</Link>
-            <Link className="text-link" to="/projetos">Ver projetos</Link>
             <Link className="text-link" to="/privacidade">Como seus dados são usados</Link>
           </div>
         </section>
@@ -137,8 +63,7 @@ export function PrivacidadePage() {
           serviço de autenticação e não é exibida a ninguém, nem à administração.
         </p>
         <p>
-          Para enviar dúvidas e sugestões, coletamos nome, e-mail e a mensagem enviada. Esses dados são usados somente
-          para responder à mensagem.
+          Ao enviar uma sugestão, vinculamos a mensagem ao identificador da conta para mostrar seu andamento e aplicar a cota mensal. O contador usa um registro separado da mensagem.
         </p>
         <h2>Para que usamos os dados</h2>
         <p>
@@ -162,8 +87,7 @@ export function PrivacidadePage() {
         </p>
         <h2>Seus direitos</h2>
         <p>
-          Você pode pedir a correção ou a exclusão dos seus dados pelo formulário de dúvidas e sugestões, na página
-          de participação.
+          Você pode pedir a correção ou a exclusão dos seus dados pelos canais de contato da coordenação.
         </p>
         <h2>Responsável pelos dados</h2>
         <p>

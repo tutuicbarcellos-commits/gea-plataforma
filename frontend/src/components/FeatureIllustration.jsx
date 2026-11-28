@@ -34,7 +34,7 @@ export default function FeatureIllustration({ tipo }) {
       </svg>
     );
   }
-  if (tipo === 'propostas') {
+  if (tipo === 'sugestoes') {
     return (
       <svg viewBox="0 0 56 56" width="56" height="56" aria-hidden="true" focusable="false">
         <circle cx="28" cy="24" r="16" style={cores.destaque} stroke="var(--color-deep)" strokeWidth="2" />

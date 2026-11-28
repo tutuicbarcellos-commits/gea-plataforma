@@ -1,6 +1,6 @@
 import { usePageMeta } from '../hooks/usePageMeta.js';
 import { Link } from 'react-router-dom';
-import { CalendarDays, Megaphone, ShieldCheck, Newspaper, Inbox } from 'lucide-react';
+import { CalendarDays, Megaphone, ShieldCheck, Newspaper, Inbox, MessagesSquare } from 'lucide-react';
 import { supabase } from '../lib/supabase.js';
 import { useSupabaseQuery } from '../hooks/useSupabaseQuery.js';
 import { useAuth } from '../hooks/useAuth.jsx';
@@ -49,6 +49,7 @@ export default function StudentAreaPage() {
             <Link className="shortcut-card" to="/calendario"><CalendarDays size={20} aria-hidden="true" />Calendário</Link>
             <Link className="shortcut-card" to="/jornal"><Newspaper size={20} aria-hidden="true" />Jornal</Link>
             <Link className="shortcut-card" to="/coordenacao"><Megaphone size={20} aria-hidden="true" />Coordenação</Link>
+            <Link className="shortcut-card" to="/participacao"><MessagesSquare size={20} aria-hidden="true" />Central de sugestões</Link>
             {eAdministrador && <Link className="shortcut-card" to="/admin"><ShieldCheck size={20} aria-hidden="true" />Painel</Link>}
           </div>
         </section>

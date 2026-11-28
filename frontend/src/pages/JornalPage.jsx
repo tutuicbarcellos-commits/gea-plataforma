@@ -10,7 +10,7 @@ const formatarData = (valor) =>
   new Date(valor).toLocaleDateString('pt-BR', { day: '2-digit', month: 'long', year: 'numeric' });
 
 export default function JornalPage() {
-  usePageMeta({ titulo: 'Jornal do GEA', descricao: 'Notícias, comunicados, projetos e eventos publicados pelo Grêmio Estudantil.' });
+  usePageMeta({ titulo: 'Jornal do GEA', descricao: 'Notícias, comunicados e eventos publicados pelo Grêmio Estudantil.' });
   const { data, loading, error } = useSupabaseQuery(
     () => supabase.from('noticias').select('*').eq('publicado', true).order('publicado_em', { ascending: false }),
     [],
@@ -20,7 +20,7 @@ export default function JornalPage() {
   return (
     <div className="container">
       <h1>Jornal do GEA</h1>
-      <p className="muted">Notícias do colégio, comunicados do Grêmio, projetos e eventos.</p>
+      <p className="muted">Notícias do colégio, comunicados do Grêmio e eventos.</p>
 
       {loading && <SkeletonLines linhas={4} />}
       {error && <p className="feedback feedback-erro">Não foi possível carregar o jornal.</p>}

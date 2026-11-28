@@ -52,8 +52,6 @@ const ROTAS_PUBLICAS = [
   '/jornal',
   '/jornal/123',
   '/apresentacao',
-  '/propostas',
-  '/projetos',
   '/participacao',
   '/coordenacao',
   '/privacidade',
@@ -71,6 +69,11 @@ describe('rotas publicas', () => {
       await waitFor(() => expect(document.querySelector('h1')).not.toBeNull());
     });
   }
+
+  it.each(['/propostas', '/projetos'])('remove a página pública %s', async (rota) => {
+    renderizar(rota);
+    expect(await screen.findByRole('heading', { name: 'Página não encontrada' })).toBeTruthy();
+  });
 
   it('envia a area do estudante para a entrada quando nao ha sessao', async () => {
     renderizar('/area-do-estudante');

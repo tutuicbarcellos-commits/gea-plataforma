@@ -3,9 +3,7 @@ import DemoBanner from './DemoBanner.jsx';
 
 const institucional = [
   { to: '/apresentacao', rotulo: 'Sobre o GEA' },
-  { to: '/propostas', rotulo: 'Propostas' },
-  { to: '/projetos', rotulo: 'Projetos' },
-  { to: '/participacao', rotulo: 'Participação' },
+  { to: '/participacao', rotulo: 'Central de sugestões' },
   { to: '/coordenacao', rotulo: 'Coordenação' },
   { to: '/privacidade', rotulo: 'Privacidade' },
 ];

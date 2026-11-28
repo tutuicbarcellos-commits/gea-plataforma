@@ -1,11 +1,11 @@
 import { NavLink, Link } from 'react-router-dom';
-import { CalendarDays, Newspaper, FolderKanban, Megaphone, UserRound, House } from 'lucide-react';
+import { CalendarDays, Newspaper, Megaphone, UserRound, House, MessagesSquare } from 'lucide-react';
 
 const ITENS = [
   { to: '/', rotulo: 'Início', Icone: House, fim: true },
   { to: '/calendario', rotulo: 'Calendário', Icone: CalendarDays },
   { to: '/jornal', rotulo: 'Jornal do GEA', Icone: Newspaper },
-  { to: '/projetos', rotulo: 'Projetos', Icone: FolderKanban },
+  { to: '/participacao', rotulo: 'Central de sugestões', Icone: MessagesSquare },
   { to: '/coordenacao', rotulo: 'Coordenação', Icone: Megaphone },
   { to: '/area-do-estudante', rotulo: 'Minha área', Icone: UserRound },
 ];

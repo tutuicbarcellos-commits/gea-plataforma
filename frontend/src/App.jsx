@@ -13,8 +13,6 @@ const LoginPage = lazy(() => import('./pages/LoginPage.jsx'));
 const StudentAreaPage = lazy(() => import('./pages/StudentAreaPage.jsx'));
 const AdminPage = lazy(() => import('./pages/AdminPage.jsx'));
 const ApresentacaoPage = lazy(() => import('./pages/PublicContentPages.jsx').then((m) => ({ default: m.ApresentacaoPage })));
-const PropostasPage = lazy(() => import('./pages/PublicContentPages.jsx').then((m) => ({ default: m.PropostasPage })));
-const ProjetosPage = lazy(() => import('./pages/PublicContentPages.jsx').then((m) => ({ default: m.ProjetosPage })));
 const ParticipacaoPage = lazy(() => import('./pages/PublicContentPages.jsx').then((m) => ({ default: m.ParticipacaoPage })));
 const SearchPage = lazy(() => import('./pages/SearchPage.jsx'));
 const PrivacidadePage = lazy(() => import('./pages/PublicContentPages.jsx').then((m) => ({ default: m.PrivacidadePage })));
@@ -29,8 +27,6 @@ export default function App() {
           <Route path="jornal" element={<JornalPage />} />
           <Route path="jornal/:id" element={<NoticiaPage />} />
           <Route path="apresentacao" element={<ApresentacaoPage />} />
-          <Route path="propostas" element={<PropostasPage />} />
-          <Route path="projetos" element={<ProjetosPage />} />
           <Route path="participacao" element={<ParticipacaoPage />} />
           <Route path="coordenacao" element={<CoordenacaoPage />} />
           <Route path="privacidade" element={<PrivacidadePage />} />
