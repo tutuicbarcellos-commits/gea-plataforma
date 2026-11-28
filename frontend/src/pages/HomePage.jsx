@@ -17,10 +17,10 @@ const formatarHora = (valor) =>
   new Date(valor).toLocaleTimeString('pt-BR', { hour: '2-digit', minute: '2-digit' });
 
 const FUNCIONALIDADES = [
-  { to: '/calendario', titulo: 'Eventos', texto: 'Compromissos, avaliações e entregas.', tipo: 'eventos' },
-  { to: '/coordenacao', titulo: 'Comunicados', texto: 'Avisos da coordenação e do Grêmio.', tipo: 'comunicados' },
-  { to: '/propostas', titulo: 'Propostas', texto: 'Ideias apresentadas pelo Grêmio.', tipo: 'propostas' },
-  { to: '/participacao', titulo: 'Participe', texto: 'Envie sugestões e dúvidas.', tipo: 'participe' },
+  { to: '/calendario', titulo: 'Eventos', texto: 'Compromissos, avaliações e entregas.', tipo: 'eventos', cor: 'azul' },
+  { to: '/coordenacao', titulo: 'Comunicados', texto: 'Avisos da coordenação e do Grêmio.', tipo: 'comunicados', cor: 'ciano' },
+  { to: '/propostas', titulo: 'Propostas', texto: 'Ideias apresentadas pelo Grêmio.', tipo: 'propostas', cor: 'amarelo' },
+  { to: '/participacao', titulo: 'Participe', texto: 'Envie sugestões e dúvidas.', tipo: 'participe', cor: 'rosa' },
 ];
 
 export default function HomePage() {
@@ -97,8 +97,8 @@ export default function HomePage() {
       </section>
 
       <section className="feature-row" aria-label="Funcionalidades">
-        {FUNCIONALIDADES.map(({ to, titulo, texto, tipo }) => (
-          <Link key={to} to={to} className="feature-card">
+        {FUNCIONALIDADES.map(({ to, titulo, texto, tipo, cor }) => (
+          <Link key={to} to={to} className={`feature-card cor-${cor}`}>
             <span className="feature-illustration"><FeatureIllustration tipo={tipo} /></span>
             <span className="feature-text">
               <strong>{titulo}</strong>

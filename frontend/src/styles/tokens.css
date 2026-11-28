@@ -1,58 +1,52 @@
-/* Tokens de design da Chapa Connecta.
-   Todas as cores do projeto saem daqui. Componentes usam somente var(--...).
-   Paleta oficial: identidade. Demais tons: leitura, superficies e mensagens, todos com contraste WCAG AA. */
+/* Tokens de design da Chapa Connecta. Fonte unica das cores do projeto.
+   Textos sobre fundo claro usam #173C69. Rosa e turquesa sao usados em formas, icones e destaques,
+   e os textos sobre eles usam a cor escura, para manter contraste WCAG AA. */
 :root {
-  /* Paleta oficial */
-  --color-sky: #91E6F2;
-  --color-pink: #E45AA8;
-  --color-turquoise: #20B5CE;
-  --color-yellow: #FFD84D;
-  --color-deep: #244B68;
+  /* Paleta de identidade (valores HEX oficiais) */
+  --color-cyan: #00CBE8;
+  --color-pink: #F52B91;
+  --color-blue: #2357EF;
+  --color-yellow: #FFDA26;
+  --color-turquoise: #00BBD4;
+  --color-background: #F0F8FF;
   --color-white: #FFFFFF;
+  --color-deep: #173C69;
 
-  /* Azul vibrante extraido da logo (#00A8E8). Usado em formas decorativas e indicadores, nunca como fundo de texto. */
-  --color-blue-vivid: #00A8E8;
-
-  /* Leitura e contraste */
-  --color-teal-text: #0F6F83;
-  --color-pink-text: #A3286F;
-  --color-muted: #4A6478;
-
-  /* Superficies e fundos */
-  --color-bg-start: #D3F3F9;
-  --color-background: #EEFBFD;
-  --color-surface-tint: #E4F8FB;
-  --color-footer: #B9EDF6;
-  --color-border: #BDEBF3;
-  --color-pink-soft: #FCE4F1;
-
-  /* Avisos e mensagens */
-  --color-warning-bg: #FFF4C2;
-  --color-warning-border: #B8900A;
-  --color-success-bg: #E6F9EE;
+  /* Tons de apoio para superficies, bordas e mensagens */
+  --color-surface-tint: #E6F5FD;
+  --color-border: #BFE3F0;
+  --color-pink-soft: #FFE3F1;
+  --color-warning-bg: #FFF5BF;
+  --color-success-bg: #E3F8EC;
   --color-success-text: #14532D;
+  --color-muted: #3D5A73;
 
-  /* Categorias do calendario */
-  --color-cat-cronograma: #5D7384;
-
-  /* Aliases usados pelos componentes */
-  --color-turquoise-strong: var(--color-teal-text);
+  /* Aliases semanticos usados pelos componentes */
+  --color-sky: var(--color-cyan);
+  --color-blue-vivid: var(--color-blue);
+  --color-teal-text: var(--color-blue);
+  --color-turquoise-strong: var(--color-blue);
   --color-turquoise-deep: var(--color-turquoise);
-  --color-pink-strong: var(--color-pink-text);
+  --color-pink-text: var(--color-pink);
+  --color-pink-strong: var(--color-pink);
   --color-pink-light: var(--color-pink-soft);
-  --color-accent-strong: var(--color-teal-text);
+  --color-accent-strong: var(--color-blue);
   --color-surface: var(--color-white);
+  --color-footer: var(--color-cyan);
   --color-text: var(--color-deep);
   --color-text-muted: var(--color-muted);
+  --color-warning-border: var(--color-yellow);
+  --color-cat-cronograma: var(--color-deep);
   --color-focus: var(--color-yellow);
   --color-focus-inner: var(--color-deep);
-  --color-backdrop: rgba(36, 75, 104, 0.35);
+  --color-backdrop: rgba(23, 60, 105, 0.4);
 
   /* Forma, sombra e movimento */
-  --radius-md: 12px;
-  --radius-lg: 20px;
-  --shadow-card: 0 1px 2px rgba(36, 75, 104, 0.04), 0 4px 12px rgba(36, 75, 104, 0.05);
-  --shadow-hover: 0 8px 20px rgba(36, 75, 104, 0.08);
+  --radius-md: 14px;
+  --radius-lg: 22px;
+  --shadow-card: 0 2px 4px rgba(23, 60, 105, 0.06), 0 10px 24px rgba(23, 60, 105, 0.1);
+  --shadow-hover: 0 14px 30px rgba(23, 60, 105, 0.16);
+  --shadow-pop: 0 22px 40px -18px rgba(23, 60, 105, 0.45);
   --transition-base: 200ms ease-out;
 
   /* Tipografia */
@@ -69,6 +63,6 @@ body {
   font-size: 1rem;
   line-height: 1.55;
   color: var(--color-deep);
-  background: linear-gradient(180deg, var(--color-bg-start) 0%, var(--color-background) 45%, var(--color-surface-tint) 100%) fixed;
+  background: var(--color-background);
   min-height: 100vh;
 }
