@@ -1,5 +1,5 @@
 import { describe, it, expect, vi, afterEach } from 'vitest';
-import { render, screen, waitFor, cleanup } from '@testing-library/react';
+import { render, fireEvent, screen, waitFor, cleanup } from '@testing-library/react';
 import { MemoryRouter } from 'react-router-dom';
 import App from '../App.jsx';
 import { AuthProvider } from '../hooks/useAuth.jsx';
@@ -69,6 +69,21 @@ describe('rotas publicas', () => {
       await waitFor(() => expect(document.querySelector('h1')).not.toBeNull());
     });
   }
+
+  it('fecha o menu com Escape e permite buscar pelo menu', async () => {
+    renderizar('/');
+    const botao = screen.getByRole('button', { name: 'Abrir menu' });
+    fireEvent.click(botao);
+    fireEvent.keyDown(document, { key: 'Escape' });
+    expect(botao.getAttribute('aria-expanded')).toBe('false');
+    expect(document.activeElement).toBe(botao);
+    fireEvent.click(botao);
+    fireEvent.click(screen.getByRole('link', { name: 'Buscar' }));
+    const campo = await screen.findByLabelText('Buscar notícias e eventos', { selector: '#termo-busca' });
+    fireEvent.change(campo, { target: { value: 'feira' } });
+    fireEvent.click(screen.getByRole('button', { name: 'Buscar' }));
+    expect(await screen.findByText('Resultados para "feira"')).toBeTruthy();
+  });
 
   it.each(['/propostas', '/projetos'])('remove a página pública %s', async (rota) => {
     renderizar(rota);

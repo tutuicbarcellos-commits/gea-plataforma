@@ -11,7 +11,7 @@ const formatarData = (valor) =>
 
 export default function SearchPage() {
   usePageMeta({ titulo: 'Busca', descricao: 'Resultados da busca no GEA.', privada: true });
-  const [params] = useSearchParams();
+  const [params, setParams] = useSearchParams();
   // Remove caracteres de padrao do LIKE para que a busca seja literal
   const termo = (params.get('q') ?? '').trim().slice(0, 80).replace(/[%_*,()]/g, '');
   const valido = termo.length >= 2;
@@ -35,11 +35,22 @@ export default function SearchPage() {
   return (
     <div className="container">
       <h1>Busca</h1>
+      <form className="mobile-search-form" role="search" onSubmit={(evento) => {
+        evento.preventDefault();
+        const q = new FormData(evento.currentTarget).get('q').trim();
+        setParams({ q });
+      }}>
+        <div className="field">
+          <label htmlFor="termo-busca">Buscar notícias e eventos</label>
+          <input key={params.toString()} id="termo-busca" name="q" type="search" minLength={2} maxLength={80}
+            defaultValue={params.get('q') ?? ''} required />
+        </div>
+        <button type="submit" className="button button-primary">Buscar</button>
+      </form>
       <p className="muted">
         {valido ? `Resultados para "${termo}"` : 'Digite pelo menos duas letras na barra de busca.'}
       </p>
 
-      {!valido && <EmptyState icon={Search} title="Pesquise notícias e eventos" text="Use a barra no topo da página." />}
       {valido && carregando && <SkeletonLines linhas={4} />}
       {valido && !carregando && total === 0 && (
         <EmptyState icon={Search} title="Nenhum resultado" text="Tente outras palavras." />

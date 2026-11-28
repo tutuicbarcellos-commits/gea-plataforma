@@ -14,7 +14,7 @@ export default function Sidebar() {
   return (
     <aside className="app-sidebar" aria-label="Navegação principal">
       <Link to="/" className="sidebar-brand" aria-label="Página inicial da Chapa Connecta">
-        <img src="/logo-chapa-connecta.webp" width="600" height="600" alt="Logo da Chapa Connecta" className="sidebar-logo" />
+        <img src="/logo-chapa-2027.png" width="163" height="138" alt="Logo da Chapa Connecta" className="sidebar-logo" />
       </Link>
       <nav>
         <ul className="sidebar-list">

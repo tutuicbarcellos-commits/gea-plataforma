@@ -1,8 +1,16 @@
 begin;
 
 -- Os registros existentes permanecem disponíveis somente à administração.
-drop policy "propostas_leitura_publica" on public.propostas;
-drop policy "projetos_leitura_publica" on public.projetos;
+do $$
+begin
+  if to_regclass('public.propostas') is not null then
+    drop policy if exists "propostas_leitura_publica" on public.propostas;
+  end if;
+  if to_regclass('public.projetos') is not null then
+    drop policy if exists "projetos_leitura_publica" on public.projetos;
+  end if;
+end;
+$$;
 drop policy "sugestoes_envio_publico" on public.sugestoes;
 
 alter table public.sugestoes

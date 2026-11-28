@@ -42,7 +42,12 @@ a:focus-visible, button:focus-visible, input:focus-visible, textarea:focus-visib
 .nav-link:hover, .nav-button:hover { background: var(--color-surface-tint); }
 .nav-link.active { background: var(--color-teal-text); color: var(--color-white); }
 
-@media (min-width: 900px) {
+.main-nav.is-open { max-height: calc(100vh - 72px); max-height: calc(100dvh - 72px); overflow-y: auto; }
+.main-nav > * { flex-shrink: 0; }
+@media (min-width: 1100px) {
+  .mobile-search-form { display: none; }
+}
+@media (min-width: 1100px) {
   .menu-toggle { display: none; }
   .main-nav { display: flex; position: static; flex-direction: row; box-shadow: none; padding: 0; border: 0; gap: .25rem; }
   .nav-link, .nav-button { min-height: 40px; padding: .5rem .85rem; font-size: .95rem; }

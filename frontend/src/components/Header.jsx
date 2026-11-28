@@ -1,10 +1,11 @@
 import { NavLink, Link, useNavigate } from 'react-router-dom';
-import { useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { Menu, X, LogIn, LogOut, ShieldCheck } from 'lucide-react';
 import { useAuth } from '../hooks/useAuth.jsx';
 
 const links = [
   { to: '/', label: 'Início' },
+  { to: '/busca', label: 'Buscar' },
   { to: '/calendario', label: 'Calendário' },
   { to: '/jornal', label: 'Jornal do GEA' },
   { to: '/participacao', label: 'Central de sugestões' },
@@ -16,6 +17,20 @@ export default function Header() {
   const [aberto, setAberto] = useState(false);
   const { usuarioLogado, eAdministrador, sair } = useAuth();
   const navigate = useNavigate();
+
+  const botaoMenu = useRef(null);
+
+  useEffect(() => {
+    if (!aberto) return;
+    function fecharComEscape(evento) {
+      if (evento.key === 'Escape') {
+        setAberto(false);
+        botaoMenu.current?.focus();
+      }
+    }
+    document.addEventListener('keydown', fecharComEscape);
+    return () => document.removeEventListener('keydown', fecharComEscape);
+  }, [aberto]);
 
   async function encerrarSessao() {
     setAberto(false);
@@ -32,6 +47,7 @@ export default function Header() {
 
         <button
           type="button"
+          ref={botaoMenu}
           className="menu-toggle"
           aria-expanded={aberto}
           aria-controls="menu-principal"
