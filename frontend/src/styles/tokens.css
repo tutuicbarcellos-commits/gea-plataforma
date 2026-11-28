@@ -50,8 +50,8 @@
   --transition-base: 200ms ease-out;
 
   /* Tipografia */
-  --font-display: 'Nunito', system-ui, -apple-system, 'Segoe UI', sans-serif;
-  --font-body: 'Inter', system-ui, -apple-system, 'Segoe UI', sans-serif;
+  --font-display: 'Outfit', system-ui, -apple-system, 'Segoe UI', sans-serif;
+  --font-body: 'Plus Jakarta Sans', system-ui, -apple-system, 'Segoe UI', sans-serif;
   --font-family: var(--font-body);
 }
 

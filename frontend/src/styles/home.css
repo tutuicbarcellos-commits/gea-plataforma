@@ -20,10 +20,10 @@
   color: var(--color-deep); font-size: .9rem; font-weight: 600;
 }
 .hero-badge svg { color: var(--color-yellow); fill: var(--color-yellow); }
-.hero h1 { margin: 0; font-size: clamp(2.6rem, 6.4vw, 4.4rem); line-height: 1; font-weight: 700; letter-spacing: -0.01em; }
-.hero-chapa, .hero-conecta { display: inline-block; font-family: var(--font-display); }
-.hero-chapa { color: var(--color-deep); -webkit-text-stroke: 3px var(--color-white); paint-order: stroke fill; text-shadow: 0 6px 0 var(--color-white); }
-.hero-conecta { color: var(--color-deep); background: var(--color-yellow); padding: 0 .18em; border-radius: 16px; box-shadow: 0 8px 0 var(--color-deep); transform: rotate(-2deg); }
+.hero h1 { margin: 0; font-size: clamp(2.6rem, 6.4vw, 4.4rem); line-height: 1.02; font-weight: 800; letter-spacing: -0.02em; font-family: var(--font-display); }
+.hero-chapa, .hero-conecta { color: var(--color-deep); background: var(--color-yellow); padding: 0 .16em; border-radius: 14px; }
+.hero-chapa { color: var(--color-deep); }
+.hero-conecta { color: var(--color-deep); background: var(--color-yellow); padding: 0 .16em; border-radius: 14px; }
 .hero-underline { position: relative; display: inline-block; }
 .hero-underline svg { position: absolute; left: 0; bottom: -.35em; width: 100%; height: .6em; overflow: visible; }
 .hero-underline path { fill: none; stroke: var(--color-pink); stroke-width: 6; stroke-linecap: round; }
@@ -81,10 +81,6 @@
 .tone-pink { background: var(--color-pink); color: var(--color-white); }
 .tone-yellow { background: var(--color-yellow); color: var(--color-deep); }
 .tone-cyan { background: var(--color-cyan); color: var(--color-deep); }
-.feature-card.cor-azul { border-left: 6px solid var(--color-blue); }
-.feature-card.cor-ciano { border-left: 6px solid var(--color-cyan); }
-.feature-card.cor-amarelo { border-left: 6px solid var(--color-yellow); }
-.feature-card.cor-rosa { border-left: 6px solid var(--color-pink); }
 
 /* Colunas: calendario a esquerda, painel lateral a direita */
 .home-columns { display: grid; gap: 1rem; }
