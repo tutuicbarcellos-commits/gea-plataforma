@@ -42,7 +42,7 @@ export default function Header() {
     <header className="site-header">
       <div className="container header-inner">
         <Link to="/" className="brand" aria-label="Página inicial da Chapa Connecta">
-          <img src="/logo-chapa-connecta.webp" width="600" height="600" alt="Logo da Chapa Connecta" className="brand-logo" />
+          <img src="/logo-chapa-conecta-2027.png" width="1363" height="1154" alt="Logo da Chapa Connecta" className="brand-logo" />
         </Link>
 
         <button

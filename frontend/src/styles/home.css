@@ -164,17 +164,27 @@
 .hero-background {
   position: absolute;
   inset: 0;
-  width: 100%;
-  height: 100%;
-  object-fit: cover;
-  object-position: right center;
+  overflow: hidden;
   pointer-events: none;
+  container-type: size;
 }
-
+.hero-artwork {
+  position: absolute;
+  right: 0;
+  top: 50%;
+  translate: 0 -50%;
+  width: max(100cqw, calc(100cqh * 1942 / 809));
+  height: auto;
+}
+.hero-star-glint { fill: var(--color-white); opacity: 0; }
+@media (prefers-reduced-motion: no-preference) {
+  .hero-star-glint { animation: hero-star-shine 5s ease-in-out infinite; }
+}
+@keyframes hero-star-shine {
+  0%, 52%, 100% { opacity: 0; transform: scale(.3) rotate(-12deg); }
+  74% { opacity: .95; transform: scale(1) rotate(5deg); }
+}
 @media (max-width: 899px) {
-  .hero-background {
-    object-fit: contain;
-    object-position: right bottom;
-    mask-image: linear-gradient(to top, black 0%, black 15%, transparent 60%);
-  }
+  .hero-background { mask-image: linear-gradient(to top, black 0%, black 15%, transparent 60%); }
+  .hero-artwork { width: min(100cqw, calc(100cqh * 1942 / 809)); top: auto; bottom: 0; translate: none; }
 }

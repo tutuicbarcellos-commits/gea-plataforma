@@ -9,9 +9,9 @@ export default function HeroIllustration() {
       </svg>
       <div className="hero-logo-frame">
         <img
-          src="/logo-chapa-connecta.webp"
-          width="600"
-          height="573"
+          src="/logo-chapa-conecta-2027.png"
+          width="1363"
+          height="1154"
           alt="Logo da Chapa Connecta"
           className="hero-logo"
           fetchPriority="high"
