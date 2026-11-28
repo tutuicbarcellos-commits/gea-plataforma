@@ -84,11 +84,12 @@
     position: relative; display: flex; align-items: center; gap: .75rem; min-height: 44px; padding: .6rem .85rem;
     border-radius: var(--radius-md); color: var(--color-deep); text-decoration: none; font-weight: 600;
   }
-  .sidebar-link:hover { background: var(--color-surface-tint); }
-  .sidebar-link.is-active { background: var(--color-sky); }
+  .sidebar-link:hover { background: var(--color-surface-tint); transform: translateX(3px); }
+  .sidebar-link { transition: transform var(--transition-base), background var(--transition-base); }
+  .sidebar-link.is-active { background: var(--color-teal-text); color: var(--color-white); box-shadow: 0 10px 20px -12px rgba(15, 111, 131, 0.7); }
+  .sidebar-link.is-active svg { color: var(--color-white); }
   .sidebar-link.is-active::before {
-    content: ""; position: absolute; left: -1rem; top: 10px; bottom: 10px; width: 4px; border-radius: 4px;
-    background: var(--color-blue-vivid);
+    content: ""; position: absolute; left: -1rem; top: 10px; bottom: 10px; width: 0; border-radius: 4px;
   }
   .sidebar-link svg { color: var(--color-teal-text); }
   .sidebar-art { display: block; width: calc(100% + 2rem); margin: auto -1rem -1.25rem; height: auto; }

@@ -1,5 +1,5 @@
 import { Link } from 'react-router-dom';
-import { CalendarDays, Newspaper, Lightbulb, Megaphone, Users, ArrowRight, ChevronRight, Star } from 'lucide-react';
+import { CalendarDays, Newspaper, Lightbulb, Megaphone, Users, ArrowRight, ChevronRight, Star, Crown } from 'lucide-react';
 import { supabase } from '../lib/supabase.js';
 import { useSupabaseQuery } from '../hooks/useSupabaseQuery.js';
 import { usePageMeta } from '../hooks/usePageMeta.js';
@@ -50,8 +50,10 @@ export default function HomePage() {
         <HeroDecor />
         <div className="hero-copy">
           <p className="hero-badge"><Star size={16} aria-hidden="true" /> Grêmio Estudantil</p>
-          <h1 id="titulo-inicio">Chapa <span className="hero-accent">Conecta</span></h1>
-          <p className="hero-subtitle">Mais participação, mais conquistas</p>
+          <h1 id="titulo-inicio"><span className="hero-chapa">Chapa</span> <span className="hero-conecta">Conecta</span></h1>
+          <p className="hero-subtitle">
+            Mais participação, <span className="hero-underline">mais conquistas<svg viewBox="0 0 220 16" aria-hidden="true" focusable="false"><path d="M4 11c40-9 90-9 130-2s60 2 82-4" /></svg></span>!
+          </p>
           <p className="hero-lead">
             A plataforma do Grêmio Estudantil para você ficar por dentro, participar e fazer a diferença.
           </p>
@@ -89,6 +91,7 @@ export default function HomePage() {
 
           <span className="hero-star hero-star-1" aria-hidden="true" />
           <span className="hero-star hero-star-2" aria-hidden="true" />
+          <span className="hero-star hero-star-3" aria-hidden="true" />
           <span className="hero-dot" aria-hidden="true" />
         </div>
       </section>
@@ -121,9 +124,10 @@ export default function HomePage() {
         <aside className="home-side" aria-label="Próximos eventos e participação">
           <section className="side-card side-invite">
             <StarCluster />
-            <h2>Participe do Grêmio</h2>
-            <p>Envie dúvidas e sugestões e acompanhe as propostas e os projetos.</p>
-            <Link to="/participacao" className="button button-primary">Enviar sugestão</Link>
+            <span className="invite-crown"><Crown size={26} aria-hidden="true" /></span>
+            <h2>Juntos por uma escola ainda melhor!</h2>
+            <p>Com a Chapa Conecta, sua voz tem mais força. Envie dúvidas e sugestões e acompanhe as propostas e os projetos.</p>
+            <Link to="/participacao" className="button button-light">Conheça a Chapa</Link>
           </section>
 
           <section className="side-card" aria-labelledby="titulo-agenda">
