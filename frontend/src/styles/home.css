@@ -21,7 +21,7 @@
 }
 .hero-badge svg { color: var(--color-yellow); fill: var(--color-yellow); }
 .hero h1 { margin: 0; font-size: clamp(2.6rem, 6.4vw, 4.4rem); line-height: 1.02; font-weight: 800; letter-spacing: -0.02em; font-family: var(--font-display); }
-.hero-chapa, .hero-conecta { color: var(--color-deep); background: var(--color-yellow); padding: 0 .16em; border-radius: 14px; }
+.hero-chapa, .hero-conecta { display: inline-block; font-family: var(--font-display); font-weight: 800; }
 .hero-chapa { color: var(--color-deep); }
 .hero-conecta { color: var(--color-deep); background: var(--color-yellow); padding: 0 .16em; border-radius: 14px; }
 .hero-underline { position: relative; display: inline-block; }
