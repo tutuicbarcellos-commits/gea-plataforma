@@ -9,14 +9,13 @@ import FormularioSugestao from '../components/FormularioSugestao.jsx';
 
 export function ApresentacaoPage() {
   usePageMeta({ titulo: 'Sobre o GEA', descricao: 'Apresentação do Grêmio Estudantil e da Chapa Connecta.' });
-  const { data, loading, error } = useSupabaseQuery(() => supabase.from('apresentacao').select('*').eq('id', 1), []);
+  const { data, loading } = useSupabaseQuery(() => supabase.from('apresentacao').select('*').eq('id', 1), []);
   const info = data?.[0];
 
   return (
     <div className="container">
       <h1>{info?.titulo ?? 'Sobre o GEA'}</h1>
       {loading && <SkeletonLines linhas={4} />}
-      {error && <p className="feedback feedback-erro">Não foi possível carregar a apresentação.</p>}
       <article className="card article-body">
         <h2>O que é um grêmio estudantil?</h2>
         <p>O grêmio estudantil é um grupo de alunos que representa os colegas na escola. Seu papel é ouvir as turmas, levar suas ideias e preocupações à coordenação e organizar projetos que façam diferença no dia a dia de quem estuda ali.</p>
