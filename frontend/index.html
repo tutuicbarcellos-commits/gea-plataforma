@@ -5,14 +5,31 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
     <meta name="description" content="Plataforma digital do Grêmio Estudantil (GEA) da Chapa Connecta." />
     <meta name="robots" content="index, follow" />
-    <meta name="theme-color" content="#244B68" />
+    <meta name="theme-color" content="#00CBE8" />
+    <link rel="preload" as="image" href="/abertura-conecta.jpg" media="(display-mode: standalone)" fetchpriority="high" />
+    <style>
+      #abertura-conecta { display: none; }
+      @media (display-mode: standalone) {
+        #abertura-conecta {
+          display: block;
+          position: fixed;
+          inset: 0;
+          z-index: 100;
+          pointer-events: none;
+          background: var(--color-cyan) url('/abertura-conecta.jpg') center / cover no-repeat;
+        }
+      }
+      @media (display-mode: standalone) and (min-aspect-ratio: 3/4) {
+        #abertura-conecta { background-size: contain; }
+      }
+    </style>
     <link rel="manifest" href="/manifest.webmanifest" />
     <link rel="apple-touch-icon" href="/icone-gea-180.png" />
     <link rel="canonical" href="https://gea-plataforma.vercel.app/" />
     <link rel="icon" type="image/png" href="/favicon.png" />
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-    <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@700;800&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet" />
+    <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@700;800&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet" media="print" onload="this.media='all'" />
 
     <meta property="og:type" content="website" />
     <meta property="og:site_name" content="GEA Chapa Connecta" />
@@ -51,6 +68,7 @@
     <title>GEA | Chapa Connecta</title>
   </head>
   <body>
+    <div id="abertura-conecta" aria-hidden="true"></div>
     <div id="root"></div>
     <script type="module" src="/src/main.jsx"></script>
   </body>
