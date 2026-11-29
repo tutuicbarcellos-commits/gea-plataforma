@@ -1,9 +1,9 @@
 import { Link } from 'react-router-dom';
-import { Info, MessagesSquare, ShieldCheck } from 'lucide-react';
+import { MessagesSquare, ShieldCheck } from 'lucide-react';
 import { supabase } from '../lib/supabase.js';
 import { useSupabaseQuery } from '../hooks/useSupabaseQuery.js';
 import { usePageMeta } from '../hooks/usePageMeta.js';
-import EmptyState from '../components/EmptyState.jsx';
+
 import { SkeletonLines } from '../components/Skeleton.jsx';
 import FormularioSugestao from '../components/FormularioSugestao.jsx';
 
@@ -17,9 +17,13 @@ export function ApresentacaoPage() {
       <h1>{info?.titulo ?? 'Sobre o GEA'}</h1>
       {loading && <SkeletonLines linhas={4} />}
       {error && <p className="feedback feedback-erro">Não foi possível carregar a apresentação.</p>}
-      {!loading && !error && !info?.texto && (
-        <EmptyState icon={Info} title="Apresentação em cadastro" text="A administração publicará aqui a apresentação do Grêmio e da Chapa Connecta." />
-      )}
+      <article className="card article-body">
+        <h2>O que é um grêmio estudantil?</h2>
+        <p>O grêmio estudantil é um grupo de alunos que representa os colegas na escola. Seu papel é ouvir as turmas, levar suas ideias e preocupações à coordenação e organizar projetos que façam diferença no dia a dia de quem estuda ali.</p>
+        <h2>Como a Chapa Conecta quer representar você?</h2>
+        <p>Em 2027, queremos aproximar o Grêmio de todas as turmas do Marista Assunção. Pelo site do GEA, você pode enviar sugestões e acompanhar o andamento delas. No Jornal do GEA, queremos dar espaço aos projetos e às conquistas dos colegas.</p>
+        <p>Nossas propostas também nascem de situações que a gente vive na escola. Está difícil estudar para uma prova? O <strong>Aluno Ajuda Aluno</strong> propõe reunir colegas para estudar juntos. Tem um assunto que a turma precisa conversar? A campanha <strong>Faz Bem</strong> propõe rodas de conversa sobre respeito e empatia. E, com a <strong>Semana das Culturas</strong> e a <strong>Copa GEA</strong>, queremos que cada turma encontre seu jeito de participar, seja no palco, na quadra ou na torcida.</p>
+      </article>
       {info?.texto && <article className="card article-body">{info.texto}</article>}
     </div>
   );
