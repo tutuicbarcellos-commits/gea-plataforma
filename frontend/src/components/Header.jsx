@@ -3,6 +3,8 @@ import { useEffect, useRef, useState } from 'react';
 import { Menu, X, LogIn, LogOut, ShieldCheck } from 'lucide-react';
 import { useAuth } from '../hooks/useAuth.jsx';
 
+import AdicionarTelaInicial from './AdicionarTelaInicial.jsx';
+
 const links = [
   { to: '/', label: 'Início' },
   { to: '/busca', label: 'Buscar' },
@@ -63,6 +65,7 @@ export default function Header() {
               {item.label}
             </NavLink>
           ))}
+          <AdicionarTelaInicial menuAberto={aberto} />
           {eAdministrador && (
             <NavLink to="/admin" className="nav-link" onClick={() => setAberto(false)}>
               <ShieldCheck size={16} aria-hidden="true" /> Painel
