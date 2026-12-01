@@ -3,7 +3,7 @@ import { usePageMeta } from '../hooks/usePageMeta.js';
 import { Link, useParams } from 'react-router-dom';
 import { ArrowLeft, SearchX } from 'lucide-react';
 import { supabase } from '../lib/supabase.js';
-import { useSupabaseQuery } from '../hooks/useSupabaseQuery.js';
+import { comCancelamento, useSupabaseQuery } from '../hooks/useSupabaseQuery.js';
 import EmptyState from '../components/EmptyState.jsx';
 
 const formatarData = (valor) =>
@@ -13,7 +13,7 @@ export default function NoticiaPage() {
   usePageMeta({ titulo: 'Notícia' });
   const { id } = useParams();
   const { data, loading, error } = useSupabaseQuery(
-    () => carregarCapas(supabase.from('noticias').select('titulo, resumo, conteudo, publicado_em, imagem_url').eq('id', id).eq('publicado', true)),
+    (sinal) => carregarCapas(comCancelamento(supabase.from('noticias').select('titulo, resumo, conteudo, publicado_em, imagem_url').eq('id', id).eq('publicado', true), sinal)),
     [id],
   );
   const noticia = data?.[0];

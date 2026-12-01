@@ -4,7 +4,7 @@ import { usePageMeta } from '../hooks/usePageMeta.js';
 import { Link } from 'react-router-dom';
 import { Newspaper } from 'lucide-react';
 import { supabase } from '../lib/supabase.js';
-import { useSupabaseQuery } from '../hooks/useSupabaseQuery.js';
+import { comCancelamento, useSupabaseQuery } from '../hooks/useSupabaseQuery.js';
 import EmptyState from '../components/EmptyState.jsx';
 import { SkeletonLines } from '../components/Skeleton.jsx';
 
@@ -16,11 +16,12 @@ export default function JornalPage() {
   const [pagina, setPagina] = useState(0);
   const porPagina = 12;
   const { data, loading, error } = useSupabaseQuery(
-    async () => {
+    (sinal) => {
       const consulta = supabase.from('noticias').select('id, titulo, resumo, publicado_em, imagem_url').eq('publicado', true)
         .order('publicado_em', { ascending: false }).order('id');
       const inicio = pagina * porPagina;
-      return carregarCapas(pagina === 0 ? consulta.limit(porPagina + 1) : consulta.range(inicio, inicio + porPagina));
+      const lote = pagina === 0 ? consulta.limit(porPagina + 1) : consulta.range(inicio, inicio + porPagina);
+      return carregarCapas(comCancelamento(lote, sinal));
     },
     [pagina],
   );
