@@ -36,7 +36,7 @@ export function AuthProvider({ children }) {
       return undefined;
     }
     let ativo = true;
-    supabase.from('perfis').select('*').eq('id', userId).maybeSingle().then(({ data, error }) => {
+    supabase.from('perfis').select('id, nome, papel').eq('id', userId).maybeSingle().then(({ data, error }) => {
       if (ativo) {
         setConsulta({
           userId,
@@ -56,9 +56,9 @@ export function AuthProvider({ children }) {
     carregando: !sessaoPronta || Boolean(userId && !perfilAtual),
     usuarioLogado: Boolean(session),
     eAdministrador: perfil?.papel === 'administrador',
-    entrar: (email, senha) => supabase.auth.signInWithPassword({ email, password: senha }),
-    cadastrar: (email, senha, nome) =>
-      supabase.auth.signUp({ email, password: senha, options: { data: { nome } } }),
+    entrar: (email, senha, captchaToken) => supabase.auth.signInWithPassword({ email, password: senha, options: { captchaToken } }),
+    cadastrar: (email, senha, nome, captchaToken) =>
+      supabase.auth.signUp({ email, password: senha, options: { captchaToken, data: { nome } } }),
     sair: () => supabase.auth.signOut(),
   };
 

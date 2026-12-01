@@ -1,3 +1,4 @@
+import { carregarCapas } from '../lib/capas.js';
 import { usePageMeta } from '../hooks/usePageMeta.js';
 import { Link, useParams } from 'react-router-dom';
 import { ArrowLeft, SearchX } from 'lucide-react';
@@ -12,7 +13,7 @@ export default function NoticiaPage() {
   usePageMeta({ titulo: 'Notícia' });
   const { id } = useParams();
   const { data, loading, error } = useSupabaseQuery(
-    () => supabase.from('noticias').select('*').eq('id', id).eq('publicado', true),
+    () => carregarCapas(supabase.from('noticias').select('titulo, resumo, conteudo, publicado_em, imagem_url').eq('id', id).eq('publicado', true)),
     [id],
   );
   const noticia = data?.[0];

@@ -1,3 +1,5 @@
+import { useState } from 'react';
+import { carregarCapas } from '../lib/capas.js';
 import { usePageMeta } from '../hooks/usePageMeta.js';
 import { Link } from 'react-router-dom';
 import { Newspaper } from 'lucide-react';
@@ -11,9 +13,16 @@ const formatarData = (valor) =>
 
 export default function JornalPage() {
   usePageMeta({ titulo: 'Jornal do GEA', descricao: 'Notícias, comunicados e eventos publicados pelo Grêmio Estudantil.' });
+  const [pagina, setPagina] = useState(0);
+  const porPagina = 12;
   const { data, loading, error } = useSupabaseQuery(
-    () => supabase.from('noticias').select('*').eq('publicado', true).order('publicado_em', { ascending: false }),
-    [],
+    async () => {
+      const consulta = supabase.from('noticias').select('id, titulo, resumo, publicado_em, imagem_url').eq('publicado', true)
+        .order('publicado_em', { ascending: false }).order('id');
+      const inicio = pagina * porPagina;
+      return carregarCapas(pagina === 0 ? consulta.limit(porPagina + 1) : consulta.range(inicio, inicio + porPagina));
+    },
+    [pagina],
   );
   const noticias = data ?? [];
 
@@ -29,14 +38,18 @@ export default function JornalPage() {
       )}
 
       <div className="news-grid news-grid-page">
-        {noticias.map((item) => (
+        {noticias.slice(0, porPagina).map((item) => (
           <Link key={item.id} to={`/jornal/${item.id}`} className="news-card news-card-full">
-            {item.imagem_url && <img src={item.imagem_url} alt={item.titulo} className="news-image" loading="lazy" />}
+            {item.imagem_url && <img src={item.imagem_url} alt={item.titulo} className="news-image" />}
             <span className="muted">{formatarData(item.publicado_em)}</span>
             <h3>{item.titulo}</h3>
             <p>{item.resumo}</p>
           </Link>
         ))}
+      </div>
+      <div className="sugestoes-paginacao">
+        {pagina > 0 && <button className="button button-outline" disabled={loading} onClick={() => setPagina(pagina - 1)}>Página anterior</button>}
+        {noticias.length > porPagina && <button className="button button-outline" disabled={loading} onClick={() => setPagina(pagina + 1)}>Próxima página</button>}
       </div>
     </div>
   );

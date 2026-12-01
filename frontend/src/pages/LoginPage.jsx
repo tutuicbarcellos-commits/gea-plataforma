@@ -1,3 +1,4 @@
+import VerificacaoHumana from '../components/VerificacaoHumana.jsx';
 import { usePageMeta } from '../hooks/usePageMeta.js';
 import { useState } from 'react';
 import { useLocation, useNavigate } from 'react-router-dom';
@@ -25,18 +26,24 @@ export default function LoginPage() {
   const [enviando, setEnviando] = useState(false);
   const [status, setStatus] = useState(null);
 
+  const chaveCaptcha = import.meta.env.VITE_TURNSTILE_SITE_KEY;
+  const [token, setToken] = useState('');
+  const [rodada, setRodada] = useState(0);
   const alterar = (campo) => (e) => setForm({ ...form, [campo]: e.target.value });
 
   async function enviar(e) {
     e.preventDefault();
+    if (enviando || (chaveCaptcha && !token)) return;
     setEnviando(true);
     setStatus(null);
 
     const resultado =
       modo === 'entrar'
-        ? await entrar(form.email, form.senha)
-        : await cadastrar(form.email, form.senha, form.nome);
+        ? await entrar(form.email, form.senha, token || undefined)
+        : await cadastrar(form.email, form.senha, form.nome, token || undefined);
 
+    setToken('');
+    setRodada(v => v + 1);
     setEnviando(false);
 
     if (resultado.error) {
@@ -88,7 +95,8 @@ export default function LoginPage() {
               autoComplete={modo === 'entrar' ? 'current-password' : 'new-password'}
             />
           </div>
-          <button type="submit" className="button button-primary full-width" disabled={enviando}>
+          {chaveCaptcha && <VerificacaoHumana key={rodada} aoValidar={setToken} chave={chaveCaptcha} />}
+          <button type="submit" className="button button-primary full-width" disabled={enviando || Boolean(chaveCaptcha && !token)}>
             {modo === 'entrar' ? <LogIn size={18} aria-hidden="true" /> : <UserPlus size={18} aria-hidden="true" />}
             {enviando ? 'Aguarde...' : modo === 'entrar' ? 'Entrar' : 'Criar conta'}
           </button>

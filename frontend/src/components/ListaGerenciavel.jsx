@@ -5,14 +5,7 @@ import { useSupabaseQuery } from '../hooks/useSupabaseQuery.js';
 import Feedback from './Feedback.jsx';
 import ConfirmDialog from './ConfirmDialog.jsx';
 
-const MARCADOR_IMAGEM = '/storage/v1/object/public/noticias/';
-
-/** Extrai o nome do arquivo no bucket a partir do endereco publico. Imagens fora do bucket retornam null. */
-function caminhoDaImagem(url) {
-  const posicao = url.indexOf(MARCADOR_IMAGEM);
-  if (posicao === -1) return null;
-  return decodeURIComponent(url.slice(posicao + MARCADOR_IMAGEM.length).split('?')[0]);
-}
+import { caminhoDaCapa } from '../lib/capas.js';
 
 const formatarData = (valor) =>
   new Date(valor).toLocaleDateString('pt-BR', { day: '2-digit', month: '2-digit', year: 'numeric' });
@@ -23,7 +16,7 @@ export default function ListaGerenciavel({ titulo, tabela, campoTitulo, campoPub
   const [pendente, setPendente] = useState(null);
 
   const { data, loading, error } = useSupabaseQuery(
-    () => supabase.from(tabela).select('*').order(ordem, { ascending: ascendente }),
+    () => supabase.from(tabela).select(['id', campoTitulo, campoData, campoPublicado, tabela === 'noticias' && 'imagem_url', tabela === 'noticias' && 'publicado_em'].filter(Boolean).join(', ')).order(ordem, { ascending: ascendente }),
     [tabela, versao],
   );
   const itens = data ?? [];
@@ -51,7 +44,7 @@ export default function ListaGerenciavel({ titulo, tabela, campoTitulo, campoPub
     if (falha) return setStatus({ tipo: 'erro', texto: 'Não foi possível excluir o item.' });
 
     if (tabela === 'noticias' && item.imagem_url) {
-      const caminho = caminhoDaImagem(item.imagem_url);
+      const caminho = caminhoDaCapa(item.imagem_url);
       if (caminho) {
         const { error: falhaImagem } = await supabase.storage.from('noticias').remove([caminho]);
         if (falhaImagem) {

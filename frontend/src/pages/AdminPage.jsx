@@ -65,13 +65,13 @@ function NoticiaForm() {
       const caminho = `${crypto.randomUUID()}.${extensao}`;
       const { error: falhaEnvio } = await supabase.storage
         .from('noticias')
-        .upload(caminho, arquivo, { contentType: arquivo.type, cacheControl: '31536000' });
+        .upload(caminho, arquivo, { contentType: arquivo.type, cacheControl: '0' });
       if (falhaEnvio) {
         setEnviando(false);
         setStatus(erro('Não foi possível enviar a imagem. Tente novamente.'));
         return;
       }
-      imagemUrl = supabase.storage.from('noticias').getPublicUrl(caminho).data.publicUrl;
+      imagemUrl = caminho;
     }
 
     const { error } = await supabase.from('noticias').insert({
@@ -83,7 +83,10 @@ function NoticiaForm() {
       publicado_em: dados.publicado ? new Date().toISOString() : null,
     });
     setEnviando(false);
-    if (error) return setStatus(erro('Não foi possível salvar a notícia. Verifique os campos.'));
+    if (error) {
+      if (imagemUrl && /^[0-9A-Z]{5}$/.test(error.code ?? '')) await supabase.storage.from('noticias').remove([imagemUrl]);
+      return setStatus(erro('Não foi possível salvar a notícia. Verifique os campos.'));
+    }
 
     setDados(vazio);
     setArquivo(null);
