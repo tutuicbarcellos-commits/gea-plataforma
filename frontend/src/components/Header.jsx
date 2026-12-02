@@ -10,6 +10,7 @@ const links = [
   { to: '/busca', label: 'Buscar' },
   { to: '/calendario', label: 'Calendário' },
   { to: '/jornal', label: 'Jornal do GEA' },
+  { to: '/estudos', label: 'Central de Estudos' },
   { to: '/participacao', label: 'Central de sugestões' },
   { to: '/coordenacao', label: 'Coordenação' },
   { to: '/area-do-estudante', label: 'Minha área' },

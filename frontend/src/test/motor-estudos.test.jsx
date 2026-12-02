@@ -1,0 +1,50 @@
+import { afterEach, describe, expect, it, vi } from 'vitest';
+import { cleanup, fireEvent, render, screen, waitFor } from '@testing-library/react';
+import MotorEstudos from '../components/estudos/MotorEstudos.jsx';
+import Fracoes from '../components/estudos/Fracoes.jsx';
+import Movimento from '../components/estudos/Movimento.jsx';
+import { supabase } from '../lib/supabase.js';
+
+vi.mock('../lib/supabase.js', () => ({ supabase: { rpc: vi.fn(), from: vi.fn() } }));
+afterEach(() => { cleanup(); vi.resetAllMocks(); });
+
+describe('estudo individual', () => {
+  it('atualiza a fração e restringe o numerador ao reduzir o inteiro', () => {
+    render(<Fracoes />);
+    fireEvent.change(screen.getByRole('slider'), {target: {value:'3'}});
+    expect(screen.getByRole('status').textContent).toContain('75%');
+    fireEvent.change(screen.getByRole('combobox'), {target: {value:'2'}});
+    expect(screen.getByRole('status').textContent).toContain('2/2');
+  });
+
+  it('calcula o movimento no sentido negativo e em repouso', () => {
+    render(<Movimento />);
+    fireEvent.change(screen.getByLabelText(/Velocidade/), {target:{value:'-4'}});
+    expect(screen.getByRole('status').textContent).toContain('= -16 m');
+    fireEvent.change(screen.getByLabelText(/Velocidade/), {target:{value:'0'}});
+    expect(screen.getByRole('status').textContent).toContain('= 0 m');
+  });
+
+  it('permite pesquisar e guardar assunto sem material em um ano anterior', async () => {
+    const insert = vi.fn(async () => ({ error:null }));
+    const chain = { insert, select: () => chain, eq: () => chain, order: () => chain,
+      range: async () => ({data:[]}), limit: async () => ({data:[]}) };
+    supabase.from.mockReturnValue(chain);
+    supabase.rpc.mockResolvedValue({data:[]});
+    render(<MotorEstudos anoPerfil={7} aluno="conta" rotulo={n => n + 'º ano'} grade={[
+      {ano:6,disciplina:'Português'}, {ano:7,disciplina:'Matemática'}, {ano:8,disciplina:'Filosofia'},
+    ]} />);
+    expect(screen.queryByRole('option',{name:'8º ano'})).toBeNull();
+    fireEvent.change(screen.getByLabelText('Ano para consulta'),{target:{value:'6'}});
+    fireEvent.change(screen.getByLabelText('Disciplina'),{target:{value:'Português'}});
+    fireEvent.change(screen.getByLabelText('Etapa'),{target:{value:'Revisar'}});
+    fireEvent.change(screen.getByRole('searchbox'),{target:{value:'Sujeito e predicado'}});
+    await waitFor(() => expect(supabase.rpc).toHaveBeenCalledWith('estudos_buscar', {
+      p_ano:6,p_disciplina:'Português',p_etapa:'Revisar',p_termo:'Sujeito e predicado',p_pagina:0,
+    }));
+    expect(await screen.findByText(/Ainda não há material/)).toBeTruthy();
+    fireEvent.click(screen.getByRole('button',{name:/Salvar “Sujeito e predicado”/}));
+    expect(insert).toHaveBeenCalledWith({ano:6, disciplina:'Português', assunto:'Sujeito e predicado', estado:'salvo'});
+    expect(await screen.findByText('Assunto salvo em Meu espaço de estudo.')).toBeTruthy();
+  });
+});
