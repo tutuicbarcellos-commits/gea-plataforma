@@ -34,12 +34,13 @@ describe('estudo individual', () => {
     render(<MotorEstudos anoPerfil={7} aluno="conta" rotulo={n => n + 'º ano'} grade={[
       {ano:6,disciplina:'Português'}, {ano:7,disciplina:'Matemática'}, {ano:8,disciplina:'Filosofia'},
     ]} />);
-    expect(screen.queryByRole('option',{name:'8º ano'})).toBeNull();
+    expect(screen.getByRole('option',{name:'8º ano'})).toBeTruthy();
+    expect(screen.getByLabelText('Ano para consulta').value).toBe('0');
     fireEvent.change(screen.getByLabelText('Ano para consulta'),{target:{value:'6'}});
     fireEvent.change(screen.getByLabelText('Disciplina'),{target:{value:'Português'}});
     fireEvent.change(screen.getByLabelText('Etapa'),{target:{value:'Revisar'}});
     fireEvent.change(screen.getByRole('searchbox'),{target:{value:'Sujeito e predicado'}});
-    await waitFor(() => expect(supabase.rpc).toHaveBeenCalledWith('estudos_buscar', {
+    await waitFor(() => expect(supabase.rpc).toHaveBeenCalledWith('estudos_buscar_acervo', {
       p_ano:6,p_disciplina:'Português',p_etapa:'Revisar',p_termo:'Sujeito e predicado',p_pagina:0,
     }));
     expect(await screen.findByText(/Ainda não há material/)).toBeTruthy();
@@ -48,3 +49,4 @@ describe('estudo individual', () => {
     expect(await screen.findByText('Assunto salvo em Meu espaço de estudo.')).toBeTruthy();
   });
 });
+

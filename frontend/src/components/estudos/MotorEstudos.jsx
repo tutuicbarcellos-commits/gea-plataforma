@@ -12,7 +12,7 @@ const etapas = ['Aprender','Assistir','Praticar','Revisar','Testar'];
 const tamanhoPagina = 12;
 
 export default function MotorEstudos({ aluno, anoPerfil, grade, rotulo, inicial = {} }) {
-  const [ano, setAno] = useState(inicial.ano <= anoPerfil ? inicial.ano : anoPerfil);
+  const [ano, setAno] = useState(inicial.ano || 0);
   const [disciplina, setDisciplina] = useState(inicial.disciplina || '');
   const [etapa, setEtapa] = useState(inicial.etapa || '');
   const [termo, setTermo] = useState(inicial.termo || '');
@@ -25,24 +25,21 @@ export default function MotorEstudos({ aluno, anoPerfil, grade, rotulo, inicial 
   const [aviso, setAviso] = useState('');
   const campo = useRef(null);
   useEffect(() => { if(inicial.diario) document.querySelector('.est-diario')?.scrollIntoView({block:'start'}); }, [inicial.diario]);
-  const anos = [...new Set(grade.map(item => item.ano))].filter(n => n <= anoPerfil).sort((a,b) => a-b);
-  const disciplinas = grade.filter(item => item.ano === ano);
+  const anos = [...new Set(grade.map(item => item.ano))].sort((a,b) => a-b);
+  const disciplinas = [...new Set(grade.filter(item => !ano || item.ano === ano).map(item => item.disciplina))];
+  const anoAssunto = ano || (grade.some(i => i.ano === anoPerfil && i.disciplina === disciplina) ? anoPerfil : grade.find(i => i.disciplina === disciplina)?.ano);
 
   useEffect(() => {
     const timer = setTimeout(() => {setConsulta(termo.trim()); setPagina(0);}, 250);
     return () => clearTimeout(timer);
   }, [termo]);
 
-  const resultados = useSupabaseQuery(() => supabase.rpc('estudos_buscar', {
+  const resultados = useSupabaseQuery(() => supabase.rpc('estudos_buscar_acervo', {
     p_ano: ano, p_disciplina: disciplina, p_etapa: etapa, p_termo: consulta, p_pagina: pagina,
   }), [ano, disciplina, etapa, consulta, pagina, recarregar]);
   const buscando = resultados.loading || termo.trim() !== consulta;
 
   function pesquisar(item) {
-    if (item.ano > anoPerfil) {
-      setAviso('Esse assunto pertence a um ano posterior ao do seu perfil.');
-      return;
-    }
     setAno(item.ano);
     setDisciplina(item.disciplina);
     setTermo(item.assunto);
@@ -52,11 +49,11 @@ export default function MotorEstudos({ aluno, anoPerfil, grade, rotulo, inicial 
     campo.current?.focus();
   }
 
-  async function registrar(estado, assunto, materia) {
+  async function registrar(estado, assunto, materia, anoRegistro = anoAssunto) {
     setOcupado(true);
     setAviso('');
     try {
-      const { error } = await supabase.from('estudos_sessoes').insert({ ano, disciplina: materia, assunto, estado });
+      const { error } = await supabase.from('estudos_sessoes').insert({ ano: anoRegistro, disciplina: materia, assunto, estado });
       if (error) throw error;
       setVersao(v => v + 1);
       setAviso(estado === 'salvo' ? 'Assunto salvo em Meu espaço de estudo.' : 'Sessão iniciada. Use Meu espaço de estudo para anotar e concluir.');
@@ -78,10 +75,10 @@ export default function MotorEstudos({ aluno, anoPerfil, grade, rotulo, inicial 
       </label>
       <div className="est-filtros">
         <label>Ano para consulta<select value={ano} onChange={e => {setAno(Number(e.target.value)); setDisciplina(''); setPagina(0); setAberto(null);}}>
-          {anos.map(n => <option key={n} value={n}>{rotulo(n)}</option>)}
+          <option value={0}>Todos os anos</option>{anos.map(n => <option key={n} value={n}>{rotulo(n)}</option>)}
         </select></label>
         <label>Disciplina<select value={disciplina} onChange={e => {setDisciplina(e.target.value); setPagina(0); setAberto(null);}}>
-          <option value="">Todas as disciplinas</option>{disciplinas.map(d => <option key={d.disciplina}>{d.disciplina}</option>)}
+          <option value="">Todas as disciplinas</option>{disciplinas.map(d => <option key={d}>{d}</option>)}
         </select></label>
         <label>Etapa<select value={etapa} onChange={e => {setEtapa(e.target.value); setPagina(0); setAberto(null);}}>
           <option value="">Todas as etapas</option>{etapas.map(e => <option key={e}>{e}</option>)}
@@ -94,17 +91,17 @@ export default function MotorEstudos({ aluno, anoPerfil, grade, rotulo, inicial 
         {buscando ? <p role="status">Pesquisando materiais…</p> : resultados.error ?
           <p role="alert">Não foi possível pesquisar. <button onClick={() => setRecarregar(v => v + 1)}>Tentar novamente</button></p> :
           <>
-            {!resultados.data?.length && <p>Ainda não há material para essa seleção. Escolha outra etapa, consulte um ano anterior ou salve o assunto para depois.</p>}
+            {!resultados.data?.length && <p>Ainda não há material para essa seleção. Você pode pesquisar na fonte externa ou criar uma sessão individual.</p>}
             <ul className="est-lista">{resultados.data?.slice(0,tamanhoPagina).map(item => <li key={item.id}>
-              <small>{item.etapa} · {item.disciplina}</small>
+              <small>{item.etapa} · {item.disciplina} · {rotulo(item.ano)}</small>
               <h3>{item.titulo}</h3>
               <p>{item.assunto} · {item.fonte}</p>
               <div className="est-acoes">
                 {item.url && <a href={item.url} target="_blank" rel="noopener noreferrer">Abrir na fonte <ExternalLink size={14} aria-label="em outra aba" /></a>}
                 {(item.ferramenta || item.leitura) && <button aria-expanded={aberto === item.id} onClick={() => setAberto(aberto === item.id ? null : item.id)}>
                   {aberto === item.id ? 'Fechar' : item.leitura ? 'Ler material' : 'Abrir laboratório'}</button>}
-                <button disabled={ocupado} onClick={() => registrar('em andamento', item.assunto, item.disciplina)}>Estudar agora</button>
-                <button disabled={ocupado} onClick={() => registrar('salvo', item.assunto, item.disciplina)}>Salvar assunto</button>
+                <button disabled={ocupado} onClick={() => registrar('em andamento', item.assunto, item.disciplina, item.ano)}>Estudar agora</button>
+                <button disabled={ocupado} onClick={() => registrar('salvo', item.assunto, item.disciplina, item.ano)}>Salvar assunto</button>
               </div>
               {aberto === item.id && item.ferramenta === 'fracoes' && <Fracoes />}
               {aberto === item.id && item.ferramenta === 'movimento' && <Movimento />}
@@ -116,7 +113,9 @@ export default function MotorEstudos({ aluno, anoPerfil, grade, rotulo, inicial 
             </div>
           </>}
         {termo.trim().length >= 2 && <>
+          <a href={'https://pt.wikipedia.org/w/index.php?search=' + encodeURIComponent(termo.trim())} target="_blank" rel="noopener noreferrer">Pesquisar “{termo.trim()}” na Wikipédia</a>
           {disciplina ? <div className="est-acoes">
+            <small>Registrar em {rotulo(anoAssunto)} · {disciplina}</small>
             <button disabled={ocupado} onClick={() => registrar('salvo', termo.trim(), disciplina)}>Salvar “{termo.trim()}” para depois</button>
             <button disabled={ocupado} onClick={() => registrar('em andamento', termo.trim(), disciplina)}>Estudar esse assunto</button>
           </div> : <p>Para registrar seu próprio assunto, selecione uma disciplina.</p>}
@@ -127,5 +126,6 @@ export default function MotorEstudos({ aluno, anoPerfil, grade, rotulo, inicial 
     </div>
   </div>;
 }
+
 
 
