@@ -3,12 +3,12 @@ import { useAuth } from '../hooks/useAuth.jsx';
 import { usePageMeta } from '../hooks/usePageMeta.js';
 import { supabase } from '../lib/supabase.js';
 
-import MotorEstudos from '../components/estudos/MotorEstudos.jsx';
+import Dashboard from '../components/estudos/Dashboard.jsx';
 
 const anos = [6, 7, 8, 9, 10, 11, 12];
 const rotulo = ano => ano <= 9 ? ano + 'º ano' : (ano - 9) + 'ª série do Ensino Médio';
 
-function Painel({ aluno, nome }) {
+function Painel({ aluno, nome, admin }) {
   const [ano, setAno] = useState(null);
   const [escolha, setEscolha] = useState('');
   const [edicao, setEdicao] = useState(false);
@@ -54,6 +54,8 @@ function Painel({ aluno, nome }) {
     }
   }
 
+  if (ano && !edicao && estado === 'pronto') return <Dashboard aluno={aluno} ano={ano} nome={nome} admin={admin} grade={grade} rotulo={rotulo}
+    editar={() => {setEscolha(String(ano)); setEdicao(true);}} />;
   return <div className="container">
     <h1>Central de Estudos</h1>
     {estado === 'carregando' ? <p role="status">Carregando seu espaço de estudos…</p> :
@@ -72,13 +74,13 @@ function Painel({ aluno, nome }) {
 
         </>}
       </section>}
-    {ano && !edicao && estado === 'pronto' && <MotorEstudos key={ano} aluno={aluno} anoPerfil={ano} grade={grade} rotulo={rotulo} />}
   </div>;
 }
 
 export default function EstudosPage() {
   usePageMeta({ titulo: 'Central de Estudos', privada: true });
-  const { session, perfil } = useAuth();
-  return <Painel key={session.user.id} aluno={session.user.id} nome={perfil?.nome} />;
+  const { session, perfil, eAdministrador } = useAuth();
+  return <Painel key={session.user.id} aluno={session.user.id} nome={perfil?.nome} admin={eAdministrador} />;
 }
+
 

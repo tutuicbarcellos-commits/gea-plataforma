@@ -11,12 +11,12 @@ import '../../styles/motor-estudos.css';
 const etapas = ['Aprender','Assistir','Praticar','Revisar','Testar'];
 const tamanhoPagina = 12;
 
-export default function MotorEstudos({ aluno, anoPerfil, grade, rotulo }) {
-  const [ano, setAno] = useState(anoPerfil);
-  const [disciplina, setDisciplina] = useState('');
-  const [etapa, setEtapa] = useState('');
-  const [termo, setTermo] = useState('');
-  const [consulta, setConsulta] = useState('');
+export default function MotorEstudos({ aluno, anoPerfil, grade, rotulo, inicial = {} }) {
+  const [ano, setAno] = useState(inicial.ano <= anoPerfil ? inicial.ano : anoPerfil);
+  const [disciplina, setDisciplina] = useState(inicial.disciplina || '');
+  const [etapa, setEtapa] = useState(inicial.etapa || '');
+  const [termo, setTermo] = useState(inicial.termo || '');
+  const [consulta, setConsulta] = useState(inicial.termo || '');
   const [pagina, setPagina] = useState(0);
   const [versao, setVersao] = useState(0);
   const [recarregar, setRecarregar] = useState(0);
@@ -24,6 +24,7 @@ export default function MotorEstudos({ aluno, anoPerfil, grade, rotulo }) {
   const [ocupado, setOcupado] = useState(false);
   const [aviso, setAviso] = useState('');
   const campo = useRef(null);
+  useEffect(() => { if(inicial.diario) document.querySelector('.est-diario')?.scrollIntoView({block:'start'}); }, [inicial.diario]);
   const anos = [...new Set(grade.map(item => item.ano))].filter(n => n <= anoPerfil).sort((a,b) => a-b);
   const disciplinas = grade.filter(item => item.ano === ano);
 
@@ -126,4 +127,5 @@ export default function MotorEstudos({ aluno, anoPerfil, grade, rotulo }) {
     </div>
   </div>;
 }
+
 

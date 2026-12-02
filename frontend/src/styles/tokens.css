@@ -66,3 +66,10 @@ body {
   background: var(--color-background);
   min-height: 100vh;
 }
+:root {
+  --est-noite:#0b205c; --est-real:#004cff; --est-violeta:#832fff; --est-lilas:#bf87ff;
+  --est-rosa:#ff2193; --est-framboesa:#aa0059; --est-marinho:#251270;
+  --est-menta:#00d5f2; --est-luz:#f0f6ff; --est-ceu:#c6eaff; --est-neve:#fbfaff;
+  --est-petala:#ffcef0; --est-laranja:#ffac18; --est-borda:#cbdcff;
+  --est-sombra:0 4px 10px rgba(35,72,180,.16); --est-brilho:inset 0 1px 2px rgba(255,255,255,.85);
+}
