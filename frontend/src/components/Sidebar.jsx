@@ -1,3 +1,4 @@
+import LogoConecta from './LogoConecta.jsx';
 import { NavLink, Link } from 'react-router-dom';
 import { CalendarDays, Newspaper, Megaphone, UserRound, House, BookOpen, MessagesSquare } from 'lucide-react';
 
@@ -15,7 +16,7 @@ export default function Sidebar() {
   return (
     <aside className="app-sidebar" aria-label="Navegação principal">
       <Link to="/" className="sidebar-brand" aria-label="Página inicial da Chapa Connecta">
-        <img src="/logo-chapa-conecta-2027.png" width="1363" height="1154" alt="Logo da Chapa Connecta" className="sidebar-logo" />
+        <LogoConecta className="sidebar-logo" tamanho="160px" />
       </Link>
       <nav>
         <ul className="sidebar-list">

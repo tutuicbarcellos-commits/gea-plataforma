@@ -1,3 +1,4 @@
+import LogoConecta from './LogoConecta.jsx';
 import { NavLink, Link, useNavigate } from 'react-router-dom';
 import { useEffect, useRef, useState } from 'react';
 import { Menu, X, LogIn, LogOut, ShieldCheck } from 'lucide-react';
@@ -22,6 +23,7 @@ export default function Header() {
   const navigate = useNavigate();
 
   const botaoMenu = useRef(null);
+  const cabecalho = useRef(null);
 
   useEffect(() => {
     if (!aberto) return;
@@ -31,8 +33,18 @@ export default function Header() {
         botaoMenu.current?.focus();
       }
     }
+    const celular = window.matchMedia('(min-width: 320px) and (max-width: 767px)');
+    function fecharAoSair(evento) {
+      if (celular.matches && !cabecalho.current?.contains(evento.target)) setAberto(false);
+    }
+    document.addEventListener('pointerdown', fecharAoSair);
+    document.addEventListener('focusin', fecharAoSair);
     document.addEventListener('keydown', fecharComEscape);
-    return () => document.removeEventListener('keydown', fecharComEscape);
+    return () => {
+      document.removeEventListener('pointerdown', fecharAoSair);
+      document.removeEventListener('focusin', fecharAoSair);
+      document.removeEventListener('keydown', fecharComEscape);
+    };
   }, [aberto]);
 
   async function encerrarSessao() {
@@ -42,10 +54,10 @@ export default function Header() {
   }
 
   return (
-    <header className="site-header">
+    <header ref={cabecalho} className="site-header">
       <div className="container header-inner">
         <Link to="/" className="brand" aria-label="Página inicial da Chapa Connecta">
-          <img src="/logo-chapa-conecta-2027.png" width="1363" height="1154" alt="Logo da Chapa Connecta" className="brand-logo" />
+          <LogoConecta className="brand-logo" tamanho="52px" />
         </Link>
 
         <button

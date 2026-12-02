@@ -1,3 +1,4 @@
+import LogoConecta from '../components/LogoConecta.jsx';
 import VerificacaoHumana from '../components/VerificacaoHumana.jsx';
 import { usePageMeta } from '../hooks/usePageMeta.js';
 import { useState } from 'react';
@@ -60,7 +61,7 @@ export default function LoginPage() {
   return (
     <div className="container narrow">
       <div className="card">
-        <img src="/logo-chapa-conecta-2027.png" width="1363" height="1154" alt="Logo da Chapa Connecta" className="login-logo" />
+        <LogoConecta className="login-logo" tamanho="120px" />
         <div className="segmented" role="group" aria-label="Escolha a ação">
           <button type="button" className={`segment ${modo === 'entrar' ? 'is-active' : ''}`} aria-pressed={modo === 'entrar'} onClick={() => setModo('entrar')}>
             Entrar

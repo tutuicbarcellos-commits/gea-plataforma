@@ -11,6 +11,7 @@ import './styles/app.css';
 import './styles/pages.css';
 import './styles/home.css';
 import './styles/system.css';
+import './styles/mobile.css';
 
 // Inicia a transição quando o React conclui a primeira montagem.
 function AberturaPronta() {

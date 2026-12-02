@@ -1,0 +1,51 @@
+@media (min-width: 320px) and (max-width: 767px) {
+  .app-shell { min-height: 100dvh; padding-inline: env(safe-area-inset-left) env(safe-area-inset-right); }
+  .site-header { padding-top: env(safe-area-inset-top); }
+  .site-footer { padding-bottom: calc(1.5rem + env(safe-area-inset-bottom)); }
+  .main-nav.is-open { max-height: calc(100dvh - 72px - env(safe-area-inset-top) - env(safe-area-inset-bottom)); overscroll-behavior: contain; }
+  .privacy-notice {
+    left: max(1rem, env(safe-area-inset-left)); right: max(1rem, env(safe-area-inset-right));
+    bottom: max(1rem, env(safe-area-inset-bottom)); max-height: 50dvh; overflow-y: auto;
+  }
+  .admin-shell, .grid-home { grid-template-columns: minmax(0, 1fr); }
+  .admin-nav, .admin-content, .grid-home > *, .field > *, .cal-title { min-width: 0; }
+  .admin-nav { position: static; }
+  .admin-nav ul, .segmented, .event-item { flex-wrap: wrap; }
+  .shortcuts, .shortcuts-inline { grid-template-columns: repeat(auto-fit, minmax(min(100%, 11rem), 1fr)); }
+  .field :is(input, select, textarea), .ce-form > *, .ce-form :is(input, select, textarea) { max-width: 100%; min-width: 0; }
+  .manage-item { flex-wrap: wrap; }
+  .news-image { height: auto; aspect-ratio: 16 / 9; object-fit: cover; }
+  .cal-nav { width: 100%; justify-content: space-between; }
+  .cal-title { overflow-wrap: anywhere; }
+  .cal-grid { grid-template-columns: repeat(7, minmax(0,1fr)); }
+  .cal-chip { white-space: normal; overflow-wrap: anywhere; }
+  .cal-cell { padding-inline: 2px; }
+  .card, .ce-painel, .ce-janela { overflow-wrap: anywhere; }
+  .privacy-notice a, .text-link, .ce-registros a { display: inline-flex; align-items: center; min-height: 44px; min-width: 44px; }
+  .app-shell :is(.muted, .field label, .hero-badge, .feature-text span, .float-card-label, .float-card .muted,
+    .demo-banner, .site-footer, .privacy-notice p, .legend, .cal-head, .cal-day, .cal-chip, .cat-tag, .date-badge,
+    .event-time, .event-date, .news-meta, .status-tag, .status-pill, .sugestoes-lista time) { font-size: 1rem; }
+  .app-shell :is(input, select, textarea):not([type=checkbox]):not([type=radio]),
+  .app-shell .ce-dashboard :is(p, small, label, output, .ce-barra, .ce-tile span, button, .ce-linha, .ce-painel h2, .ce-continuar h2),
+  .app-shell .ce-janela :is(small, p, button, label) { font-size: 1rem; }
+  .app-shell :is(button, select, textarea, input:not([type=checkbox]):not([type=radio])) { min-width: 44px; min-height: 44px; }
+  .ce-saudacao form button { flex: 0 0 44px; }
+  .ce-dashboard .ce-saudacao input { min-width: 0; flex: 1; }
+  .ce-dashboard .ce-painel header { flex-wrap: wrap; }
+  .ce-dashboard .ce-materias > div { grid-template-columns: repeat(auto-fit, minmax(min(100%, 6.1rem), 1fr)); }
+  .ce-dashboard .ce-grade { grid-template-columns: repeat(auto-fit,minmax(min(100%,16rem),1fr)); }
+  .ce-materias { grid-column: 1 / -1; }
+  .ce-dashboard .ce-saudacao p { line-height: 1.45; }
+  .ce-dashboard .ce-meta, .ce-dashboard .ce-tempo { padding-right: 30%; }
+  .ce-janela label:has(input[type=checkbox]), .ce-linha:has(input[type=checkbox]) { min-height: 44px; display: flex; align-items: center; gap: .5rem; }
+  .ce-dashboard .ce-tile span { border-radius: .4rem; padding: .15rem .35rem; background: var(--est-noite); color: var(--color-white); }
+  .ce-dashboard .ce-hero { min-height: 208px; }
+  .ce-dashboard .ce-ano { z-index: 2; }
+  .app-shell:has(.main-nav.is-open) .privacy-notice { visibility: hidden; }
+}
+@media (min-width: 320px) and (max-width: 540px) {
+  .ce-hero { flex-direction: column; align-items: flex-start; }
+  .ce-dashboard .ce-ano { position: static; align-self: flex-end; order: 0; }
+  .ce-dashboard .ce-saudacao { width: 65%; padding-top: 0; }
+  .ce-dashboard .ce-hero .ce-mesa { width: 35%; bottom: 56px; }
+}

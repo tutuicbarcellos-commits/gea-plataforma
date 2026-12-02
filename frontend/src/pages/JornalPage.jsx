@@ -25,6 +25,7 @@ export default function JornalPage() {
     },
     [pagina],
   );
+  const celular = window.matchMedia('(min-width: 320px) and (max-width: 767px)').matches;
   const noticias = data ?? [];
 
   return (
@@ -39,9 +40,9 @@ export default function JornalPage() {
       )}
 
       <div className="news-grid news-grid-page">
-        {noticias.slice(0, porPagina).map((item) => (
+        {noticias.slice(0, porPagina).map((item, indice) => (
           <Link key={item.id} to={`/jornal/${item.id}`} className="news-card news-card-full">
-            {item.imagem_url && <img src={item.imagem_url} alt={item.titulo} className="news-image" />}
+            {item.imagem_url && <img src={item.imagem_url} loading={celular && indice > 0 ? 'lazy' : undefined} alt={item.titulo} className="news-image" />}
             <span className="muted">{formatarData(item.publicado_em)}</span>
             <h3>{item.titulo}</h3>
             <p>{item.resumo}</p>
