@@ -25,6 +25,7 @@ export default function MotorEstudos({ aluno, anoPerfil, grade, rotulo, inicial 
   const [aberto, setAberto] = useState(null);
   const [ocupado, setOcupado] = useState(false);
   const [aviso, setAviso] = useState('');
+  const [externa, buscarExterna] = useState('');
   const campo = useRef(null);
   useEffect(() => { if(inicial.diario) document.querySelector('.est-diario')?.scrollIntoView({block:'start'}); }, [inicial.diario]);
   const anos = [...new Set(grade.map(item => item.ano))].sort((a,b) => a-b);
@@ -70,11 +71,12 @@ export default function MotorEstudos({ aluno, anoPerfil, grade, rotulo, inicial 
     <section className="est-busca" aria-labelledby="est-busca-titulo">
       <BookOpen aria-hidden="true" size={32} />
       <h2 id="est-busca-titulo">O que você quer estudar?</h2>
-      <label className="est-pesquisa"><Search aria-hidden="true" size={20} />
+      <form onSubmit={e => { e.preventDefault(); buscarExterna(termo.trim()); }}><label className="est-pesquisa"><Search aria-hidden="true" size={20} />
         <span className="visually-hidden">Pesquisar assunto no acervo</span>
         <input ref={campo} type="search" maxLength={100} placeholder="Pesquise um assunto" value={termo}
-          onChange={e => {setTermo(e.target.value); setAberto(null);}} />
+          onChange={e => {buscarExterna(''); setTermo(e.target.value); setAberto(null);}} />
       </label>
+      <button disabled={termo.trim().length < 2}>Pesquisar materiais</button><small> A pesquisa também consulta a Wikipédia em português.</small></form>
       <div className="est-filtros">
         <label>Ano para consulta<select value={ano} onChange={e => {setAno(Number(e.target.value)); setDisciplina(''); setPagina(0); setAberto(null);}}>
           <option value={0}>Todos os anos</option>{anos.map(n => <option key={n} value={n}>{rotulo(n)}</option>)}
@@ -90,11 +92,11 @@ export default function MotorEstudos({ aluno, anoPerfil, grade, rotulo, inicial 
     <div className="est-colunas">
       <section className="card est-acervo" aria-labelledby="est-resultados">
         <h2 id="est-resultados">Acervo de estudos</h2>
+        {externa && externa === termo.trim() && <ConsultaExterna key={externa} termo={externa} />}
         {buscando ? <p role="status">Pesquisando materiais…</p> : resultados.error ?
           <p role="alert">Não foi possível pesquisar. <button onClick={() => setRecarregar(v => v + 1)}>Tentar novamente</button></p> :
           <>
             {!resultados.data?.length && <p>Ainda não há material para essa seleção. Você pode iniciar uma sessão individual.</p>}
-            {!resultados.data?.length && consulta.length >= 2 && <ConsultaExterna key={consulta} termo={consulta} />}
             <ul className="est-lista">{resultados.data?.slice(0,tamanhoPagina).map(item => <li key={item.id}>
               <small>{item.etapa} · {item.disciplina} · {rotulo(item.ano)}</small>
               <h3>{item.titulo}</h3>
@@ -129,6 +131,7 @@ export default function MotorEstudos({ aluno, anoPerfil, grade, rotulo, inicial 
     </div>
   </div>;
 }
+
 
 
 

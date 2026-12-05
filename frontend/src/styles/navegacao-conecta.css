@@ -1,0 +1,12 @@
+.conecta-atalhos { display: none; }
+.app-shell .app-sidebar { background: linear-gradient(165deg,var(--color-blue),var(--color-deep)); }
+.app-sidebar .sidebar-link { color: var(--color-white); }
+.app-sidebar .sidebar-link:hover,.app-sidebar .sidebar-link.is-active { background: var(--color-yellow); color: var(--color-deep); }
+.app-sidebar .sidebar-logo { width: 54px; height: 54px; border-radius: 14px; }
+.sidebar-brand::after { content: 'Conecta GEA'; color: var(--color-white); font: 700 1.35rem var(--font-display); }
+@media (max-width: 767px) {
+  .app-shell { padding-bottom: calc(68px + env(safe-area-inset-bottom)); }
+  .conecta-atalhos { display: grid; grid-template-columns: repeat(4,1fr); position: fixed; inset: auto 0 0; z-index: 20; padding: 4px 4px calc(4px + env(safe-area-inset-bottom)); background: var(--color-white); border-top: 1px solid var(--color-border); }
+  .conecta-atalhos a { display: grid; justify-items: center; align-content: center; min-height: 52px; gap: 2px; text-decoration: none; color: var(--color-deep); }
+  .conecta-atalhos a[aria-current] { color: var(--color-blue); background: var(--color-surface-tint); border-radius: var(--radius-md); font-weight: 700; }
+}

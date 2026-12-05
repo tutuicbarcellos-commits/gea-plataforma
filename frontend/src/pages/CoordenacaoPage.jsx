@@ -1,3 +1,5 @@
+import CentralSetores from '../components/CentralSetores.jsx';
+import { useAuth } from '../hooks/useAuth.jsx';
 import { Mail, Phone, Clock, Megaphone, Inbox } from 'lucide-react';
 import { supabase } from '../lib/supabase.js';
 import { useSupabaseQuery } from '../hooks/useSupabaseQuery.js';
@@ -10,8 +12,9 @@ const formatarData = (valor) =>
   new Date(valor).toLocaleDateString('pt-BR', { day: '2-digit', month: 'long' });
 
 export default function CoordenacaoPage() {
+  const { session } = useAuth();
   usePageMeta({
-    titulo: 'Coordenação Pedagógica',
+    titulo: 'Central Institucional',
     descricao: 'Contatos, horários de atendimento e comunicados da Coordenação Pedagógica.',
   });
   const contato = useSupabaseQuery(() => supabase.from('coordenacao').select('*').eq('id', 1), []);
@@ -24,12 +27,13 @@ export default function CoordenacaoPage() {
 
   return (
     <div className="container">
-      <h1>Coordenação Pedagógica</h1>
-      <p className="muted">Contatos, horários de atendimento, comunicados e canal para dúvidas e sugestões.</p>
+      <h1>Central Institucional</h1>
+      <p className="muted">Consulte os setores e os comunicados da escola.</p>
+      <CentralSetores usuario={session?.user?.id} />
 
       <div className="grid-two section-gap">
         <section className="card" aria-labelledby="contato-titulo">
-          <h2 id="contato-titulo">Informações de contato</h2>
+          <h2 id="contato-titulo">Contato da Coordenação Pedagógica</h2>
           {contato.loading && <SkeletonLines linhas={3} />}
           {!contato.loading && !temContato && (
             <EmptyState icon={Inbox} title="Informações não cadastradas" text="Os contatos e horários serão exibidos aqui quando forem cadastrados pela administração." />
@@ -68,3 +72,4 @@ export default function CoordenacaoPage() {
     </div>
   );
 }
+
