@@ -1,184 +1,43 @@
+import { carregarCapas } from '../lib/capas.js';
+import IlustracaoEstudos from '../components/IlustracaoEstudos.jsx';
+import AtividadeEstudo from '../components/AtividadeEstudo.jsx';
 import { Link } from 'react-router-dom';
-import { useEffect, useRef } from 'react';
-import { CalendarDays, ChevronRight, Star, Crown } from 'lucide-react';
+import { BookOpen, CalendarDays, ClipboardCheck, Layers, ListChecks, Newspaper, Target, Timer, ChevronRight, Play } from 'lucide-react';
+import { useAuth } from '../hooks/useAuth.jsx';
 import { supabase } from '../lib/supabase.js';
-import { useSupabaseQuery } from '../hooks/useSupabaseQuery.js';
 import { usePageMeta } from '../hooks/usePageMeta.js';
-import { CATEGORIAS } from '../lib/categorias.js';
-import MonthCalendar from '../components/MonthCalendar.jsx';
-import HeroDecor from '../components/HeroDecor.jsx';
-import FeatureIllustration from '../components/FeatureIllustration.jsx';
-import StarCluster from '../components/StarCluster.jsx';
-import Icon3D from '../components/Icon3D.jsx';
-import { SkeletonLines } from '../components/Skeleton.jsx';
-import '../styles/home.css';
+import { useSupabaseQuery } from '../hooks/useSupabaseQuery.js';
+import '../styles/inicio-painel.css';
 
-const formatarData = (valor) =>
-  new Date(valor).toLocaleDateString('pt-BR', { weekday: 'short', day: '2-digit', month: 'short' });
-const formatarHora = (valor) =>
-  new Date(valor).toLocaleTimeString('pt-BR', { hour: '2-digit', minute: '2-digit' });
-
-const FUNCIONALIDADES = [
-  { to: '/calendario', titulo: 'Eventos', texto: 'Compromissos, avaliações e entregas.', tipo: 'eventos', cor: 'azul' },
-  { to: '/coordenacao', titulo: 'Comunicados', texto: 'Avisos da coordenação e do Grêmio.', tipo: 'comunicados', cor: 'ciano' },
-  { to: '/participacao', titulo: 'Central de sugestões', texto: 'Envie e acompanhe suas sugestões.', tipo: 'sugestoes', cor: 'amarelo' },
-  { to: '/apresentacao', titulo: 'Sobre o GEA', texto: 'Conheça o Grêmio Estudantil.', tipo: 'participe', cor: 'rosa' },
-];
-
-export default function HomePage() {
-  usePageMeta({ descricao: 'Painel do Grêmio Estudantil com compromissos, avisos e notícias da Chapa Connecta.' });
-  const agora = new Date().toISOString();
-  const heroRef = useRef(null);
-
-  useEffect(() => {
-    const hero = heroRef.current;
-    const pontoFino = window.matchMedia('(hover: hover) and (pointer: fine) and (min-width: 1000px) and (prefers-reduced-motion: no-preference)');
-    if (!hero || !pontoFino.matches) return undefined;
-    let quadro = 0;
-
-    function mover(evento) {
-      cancelAnimationFrame(quadro);
-      quadro = requestAnimationFrame(() => {
-        const area = hero.getBoundingClientRect();
-        const x = (evento.clientX - area.left) / area.width - 0.5;
-        const y = (evento.clientY - area.top) / area.height - 0.5;
-        hero.style.setProperty('--px', `${(x * -10).toFixed(1)}px`);
-        hero.style.setProperty('--py', `${(y * -8).toFixed(1)}px`);
-      });
-    }
-    function restaurar() {
-      cancelAnimationFrame(quadro);
-      hero.style.setProperty('--px', '0px');
-      hero.style.setProperty('--py', '0px');
-    }
-    hero.addEventListener('pointermove', mover);
-    hero.addEventListener('pointerleave', restaurar);
-    return () => {
-      cancelAnimationFrame(quadro);
-      hero.removeEventListener('pointermove', mover);
-      hero.removeEventListener('pointerleave', restaurar);
-    };
-  }, []);
-
-  const proximos = useSupabaseQuery(
-    () => supabase.from('eventos').select('*').gte('inicio', agora).order('inicio').limit(4),
-    [],
-  );
-  const noticia = useSupabaseQuery(
-    () => supabase.from('noticias').select('id, titulo, resumo, publicado_em').eq('publicado', true).order('publicado_em', { ascending: false }).limit(1),
-    [],
-  );
-
-  const evento = proximos.data?.[0];
-  const destaqueNoticia = noticia.data?.[0];
-
-  return (
-    <div className="home">
-      <section className="hero" aria-labelledby="titulo-inicio" ref={heroRef}>
-        <HeroDecor />
-        <div className="hero-copy">
-          <p className="hero-badge"><Star size={16} aria-hidden="true" /> Grêmio Estudantil</p>
-          <h1 id="titulo-inicio"><span className="hero-chapa">Chapa</span> <span className="hero-conecta">Conecta</span></h1>
-          <p className="hero-subtitle">
-            Mais participação, <span className="hero-underline">mais conquistas<svg viewBox="0 0 220 16" aria-hidden="true" focusable="false"><path d="M4 11c40-9 90-9 130-2s60 2 82-4" /></svg></span>!
-          </p>
-          <p className="hero-lead">
-            A plataforma do Grêmio Estudantil para você ficar por dentro, participar e fazer a diferença.
-          </p>
-          <div className="hero-actions">
-            <a className="button button-primary" href="#funcionalidades">Explorar plataforma</a>
-            <Link className="button button-outline" to="/calendario"><CalendarDays size={18} aria-hidden="true" /> Explorar calendário</Link>
-          </div>
-        </div>
-
-        <div className="hero-cards" aria-label="Destaques">
-          <Link to="/calendario" className="float-card float-card-a" style={{ '--delay': 0 }}>
-            <span className="float-body">
-              <span className="float-card-head">
-                <Icon3D tipo="calendario" size={58} />
-                <span className="float-card-label">Próximo evento</span>
-              </span>
-              {proximos.loading && <SkeletonLines linhas={2} />}
-              {!proximos.loading && evento && <strong>{evento.titulo}</strong>}
-              {!proximos.loading && evento && <span className="muted">{formatarData(evento.inicio)}, {formatarHora(evento.inicio)}</span>}
-              {!proximos.loading && !evento && <span className="muted">Nenhum evento cadastrado</span>}
-            </span>
-          </Link>
-
-          <Link to={destaqueNoticia ? `/jornal/${destaqueNoticia.id}` : '/jornal'} className="float-card float-card-b" style={{ '--delay': 1 }}>
-            <span className="float-body">
-              <span className="float-card-head">
-                <Icon3D tipo="jornal" size={58} />
-                <span className="float-card-label">Última notícia</span>
-              </span>
-              {noticia.loading && <SkeletonLines linhas={2} />}
-              {!noticia.loading && destaqueNoticia && <strong>{destaqueNoticia.titulo}</strong>}
-              {!noticia.loading && !destaqueNoticia && <span className="muted">Nenhuma notícia publicada</span>}
-            </span>
-          </Link>
-        </div>
-      </section>
-
-      <section id="funcionalidades" tabIndex={-1} className="feature-row" aria-label="Funcionalidades">
-        {FUNCIONALIDADES.map(({ to, titulo, texto, tipo, cor }) => (
-          <Link key={to} to={to} className={`feature-card cor-${cor}`}>
-            <span className="feature-illustration"><FeatureIllustration tipo={tipo} /></span>
-            <span className="feature-text">
-              <strong>{titulo}</strong>
-              <span>{texto}</span>
-            </span>
-            <ChevronRight size={18} aria-hidden="true" className="feature-arrow" />
-          </Link>
-        ))}
-      </section>
-
-      <div className="home-columns">
-        <section className="home-calendar card" aria-labelledby="titulo-calendario">
-          <div className="home-calendar-header">
-            <div>
-              <h2 id="titulo-calendario">Calendário</h2>
-              <p className="muted">Acompanhe os próximos eventos e atividades.</p>
-            </div>
-            <Link to="/calendario" className="button button-outline button-compact">Ver todos os eventos</Link>
-          </div>
-          <MonthCalendar />
-        </section>
-
-        <aside className="home-side" aria-label="Próximos eventos e participação">
-          <section className="side-card side-invite">
-            <StarCluster />
-            <span className="invite-crown"><Crown size={26} aria-hidden="true" /></span>
-            <h2>Juntos por uma escola ainda melhor!</h2>
-            <p>Com a Chapa Conecta, sua voz tem mais força. Envie sugestões e acompanhe as atualizações do Grêmio.</p>
-            <Link to="/apresentacao" className="button button-light">Conheça a Chapa</Link>
-          </section>
-
-          <section className="side-card" aria-labelledby="titulo-agenda">
-            <h2 id="titulo-agenda">Próximos eventos</h2>
-            {proximos.loading && <SkeletonLines linhas={3} />}
-            {!proximos.loading && (proximos.data ?? []).length === 0 && (
-              <p className="muted">Nenhum evento cadastrado.</p>
-            )}
-            <ul className="agenda-list">
-              {(proximos.data ?? []).map((item) => (
-                <li key={item.id} className={`agenda-item ${CATEGORIAS[item.categoria]?.classe ?? ''}`}>
-                  <span className="agenda-bar" aria-hidden="true" />
-                  <span className="agenda-body">
-                    <strong>{item.titulo}</strong>
-                    <span className="muted">{formatarData(item.inicio)}, {formatarHora(item.inicio)}</span>
-                  </span>
-                </li>
-              ))}
-            </ul>
-          </section>
-
-          <section className="side-card side-suggestion">
-            <h2>Tem alguma sugestão?</h2>
-            <p>Sua opinião ajuda a construir uma escola melhor para todos.</p>
-            <Link to="/participacao" className="button button-outline">Abrir central de sugestões</Link>
-          </section>
-        </aside>
-      </div>
-    </div>
-  );
+const materias = [['Matemática','calculadora'],['Português','aberto'],['Física','atomo'],['Química','frasco'],['Biologia','dna'],['História','templo'],['Geografia','globo'],['Inglês','idioma'],['Literatura','literatura'],['Produção Textual','caneta']];
+const atalhos = [[BookOpen,'Central de Estudos','/estudos'],[ClipboardCheck,'Exercícios','/estudos?abrir=praticar'],[Newspaper,'Resumos','/estudos?abrir=acervo'],[Layers,'Flashcards','/estudos?abrir=cartao'],[Target,'Trilhas','/estudos?abrir=acervo'],[ListChecks,'Meu planejamento','/estudos?abrir=tarefa']];
+const data = inicio => new Date(inicio).toLocaleDateString('pt-BR',{day:'2-digit',month:'short'});
+function Painel({titulo,icone:Icone,children}) {
+  return <section className="inicio-painel"><h2><Icone aria-hidden="true"/>{titulo}</h2>{children}</section>;
 }
+function Progresso({aluno}) {
+  const metas = useSupabaseQuery(() => aluno ? supabase.from('estudos_agenda').select('concluido').eq('aluno',aluno).eq('tipo','meta') : Promise.resolve({data:[]}),[aluno]);
+  const total = metas.data?.length || 0;
+  const feitas = metas.data?.filter(m=>m.concluido).length || 0;
+  const percentual = total ? Math.round(100*feitas/total) : 0;
+  return <Painel titulo="Meu progresso" icone={Target}><div className="inicio-meta"><strong style={{'--progresso':percentual+'%'}}><span>{percentual}%</span></strong><div><b>Metas de estudo</b><p>{metas.loading ? 'Carregando…' : metas.error ? 'Metas indisponíveis.' : aluno ? feitas+' de '+total+' concluídas' : 'Entre para acompanhar suas metas.'}</p><Link to="/estudos?abrir=meta">Ver metas</Link></div></div></Painel>;
+}
+export default function HomePage() {
+  usePageMeta({titulo:'Início',descricao:'Estudos, agenda escolar e notícias do GEA.'});
+  const {perfil,session}=useAuth();
+  const agenda=useSupabaseQuery(()=>supabase.from('eventos').select('id,titulo,inicio').gte('inicio',new Date().toISOString()).order('inicio').limit(4),[]);
+  const noticias=useSupabaseQuery(()=>carregarCapas(supabase.from('noticias').select('id,titulo,resumo,imagem_url').eq('publicado',true).order('publicado_em',{ascending:false}).limit(2)),[]);
+  return <div className="inicio-gea"><div className="inicio-coluna">
+    <section className="boas-vindas"><div><h1>Olá, {perfil?.nome?.trim().split(/\s+/)[0] || 'estudante'}!</h1><p>Tudo o que você precisa para sua vida escolar em um só lugar.</p><div className="hero-actions"><Link to="/estudos"><Play size={17}/> Começar a estudar</Link><Link to="/calendario"><CalendarDays size={17}/> Ver calendário</Link></div></div><IlustracaoEstudos/></section>
+    <nav className="inicio-acessos" aria-label="Atalhos de estudo">{atalhos.map(([Icone,nome,url])=><Link key={nome} to={url}><Icone/>{nome}<ChevronRight size={14}/></Link>)}</nav>
+    <div className="inicio-dupla"><Painel titulo="Minhas disciplinas" icone={BookOpen}><div className="inicio-materias">{materias.map(([nome,arte])=><Link key={nome} to={'/estudos?abrir=acervo&disciplina='+encodeURIComponent(nome)}><img alt="" src={'/estudos/'+arte+'.webp'}/>{nome}</Link>)}</div></Painel>
+    <Painel titulo="Próximos compromissos" icone={CalendarDays}>{agenda.loading ? <p>Carregando agenda…</p> : agenda.error ? <p>Agenda indisponível.</p> : !agenda.data?.length ? <p>Nenhum compromisso agendado.</p> : agenda.data.map(e=><p key={e.id}><b>{e.titulo}</b> · {data(e.inicio)}</p>)}<Link to="/calendario">Ver calendário completo</Link></Painel></div>
+    <Painel titulo="Últimas notícias do GEA" icone={Newspaper}>{noticias.loading ? <p>Carregando notícias…</p> : noticias.error ? <p>Jornal indisponível.</p> : !noticias.data?.length ? <p>Nenhuma notícia publicada.</p> : noticias.data.map(n=><article className="inicio-noticia" key={n.id}>{n.imagem_url && <img src={n.imagem_url} alt="" loading="lazy"/>}<div><Link to={'/jornal/'+n.id}>{n.titulo}</Link><p>{n.resumo}</p></div></article>)}<Link to="/jornal">Ver jornal</Link></Painel>
+    </div><aside className="inicio-coluna"><Progresso key={session?.user?.id || 'visitante'} aluno={session?.user?.id}/>
+    <AtividadeEstudo key={session?.user?.id || 'visitante'} aluno={session?.user?.id}/>
+    <Link className="banner-metas" to="/estudos?abrir=meta"><svg className="banner-metas-ondas" viewBox="0 0 530 156" preserveAspectRatio="none" aria-hidden="true"><path d="M0 77C30 77 20 130 73 133L126 156H0Z" fill="var(--color-pink)"/><path d="M523 0C483 15 507 64 467 88C443 103 418 103 410 131L530 156V0Z" fill="var(--color-pink)"/><path d="M293 156C334 109 358 110 391 116C450 131 486 137 530 91V156Z" fill="var(--color-blue)"/><path d="M342 156C388 119 435 154 476 140C501 133 514 120 530 119V156Z" fill="var(--color-cyan)"/></svg><img className="banner-metas-alvo" alt="" src="/estudos/alvo.webp"/><span className="banner-metas-texto"><strong>Defina suas metas</strong><span>Organize seus estudos e acompanhe sua evolução.</span></span><span className="banner-metas-seta"><ChevronRight aria-hidden="true"/></span></Link><Link to="/apresentacao">Conheça o Grêmio Estudantil</Link></aside></div>;
+}
+
+
+
+

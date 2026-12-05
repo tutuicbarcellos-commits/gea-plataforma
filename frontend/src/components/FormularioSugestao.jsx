@@ -41,6 +41,7 @@ export default function FormularioSugestao() {
 
 function PainelEstudante({ aluno }) {
   const id = useId();
+  const [filtro, filtrar] = useState('');
   const [mensagem, setMensagem] = useState('');
   const [enviando, setEnviando] = useState(false);
   const [status, setStatus] = useState(null);
@@ -122,13 +123,13 @@ function PainelEstudante({ aluno }) {
       </form>
 
       <section className="card" aria-labelledby={id + '-historico'}>
-        <h2 id={id + '-historico'}>Minhas sugestões</h2>
+        <h2 id={id + '-historico'}>Minhas sugestões</h2><label>Estado nesta página<select value={filtro} onChange={e => filtrar(e.target.value)}><option value="">Todos os estados</option>{Object.entries(ESTADOS_SUGESTAO).map(([valor,nome]) => <option key={valor} value={valor}>{nome}</option>)}</select></label>
         {historico.loading && !historico.data && <p role="status">Carregando sugestões...</p>}
         {historico.error && <p role="alert">Não foi possível carregar suas sugestões.</p>}
         {!historico.loading && !historico.error && historico.data?.length === 0 && <p>Nenhuma sugestão para exibir.</p>}
         {!historico.error && (
           <ul className="list sugestoes-lista">
-            {historico.data?.slice(0, POR_PAGINA).map((item) => (
+            {historico.data?.slice(0, POR_PAGINA).filter(item => !filtro || item.estado === filtro).map((item) => (
               <li key={item.id}>
                 <span className="status-pill sugestao-estado" data-estado={item.estado}>{ESTADOS_SUGESTAO[item.estado]}</span>
                 <time dateTime={item.criado_em} className="muted">{dataSugestao.format(new Date(item.criado_em))}</time>
@@ -145,3 +146,4 @@ function PainelEstudante({ aluno }) {
     </div>
   );
 }
+

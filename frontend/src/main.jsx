@@ -12,6 +12,7 @@ import './styles/pages.css';
 import './styles/home.css';
 import './styles/system.css';
 import './styles/mobile.css';
+import './styles/fidelidade.css';
 
 // Inicia a transição quando o React conclui a primeira montagem.
 function AberturaPronta() {
@@ -52,3 +53,4 @@ createRoot(document.getElementById('root')).render(
     </ErrorBoundary>
   </StrictMode>,
 );
+

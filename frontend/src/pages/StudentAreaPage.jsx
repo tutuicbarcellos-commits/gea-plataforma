@@ -1,3 +1,4 @@
+import PerfilEstudos from '../components/PerfilEstudos.jsx';
 import { usePageMeta } from '../hooks/usePageMeta.js';
 import { Link } from 'react-router-dom';
 import { CalendarDays, Megaphone, ShieldCheck, Newspaper, Inbox, MessagesSquare } from 'lucide-react';
@@ -29,10 +30,10 @@ export default function StudentAreaPage() {
 
   return (
     <div className="container">
-      <h1>Olá, {perfil?.nome ?? 'estudante'}</h1>
+      <h1>Meu perfil</h1><div className="perfil-faixa"><span aria-hidden="true">{perfil?.nome?.charAt(0) || 'G'}</span><strong>{perfil?.nome || 'Estudante'}</strong><Link className="button button-light" to="/estudos">Meus estudos</Link></div>
       <p className="muted">{session?.user?.email}</p>
 
-      <div className="grid-home">
+      <PerfilEstudos key={session.user.id} aluno={session.user.id}/><div className="grid-home section-gap">
         <section className="card" aria-labelledby="perfil-titulo">
           <h2 id="perfil-titulo">Meu perfil</h2>
           {erroPerfil && <p className="feedback feedback-erro">Não foi possível carregar o perfil: {erroPerfil}</p>}
@@ -109,3 +110,5 @@ export default function StudentAreaPage() {
     </div>
   );
 }
+
+

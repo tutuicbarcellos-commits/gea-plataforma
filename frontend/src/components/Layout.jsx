@@ -1,6 +1,6 @@
 import '../styles/navegacao-conecta.css';
 import { NavLink } from 'react-router-dom';
-import { House, BookOpen, CalendarDays, Newspaper } from 'lucide-react';
+import { House, BookOpen, CalendarDays, Newspaper, Menu } from 'lucide-react';
 import { Outlet } from 'react-router-dom';
 import Header from './Header.jsx';
 import Sidebar from './Sidebar.jsx';
@@ -23,10 +23,11 @@ export default function Layout() {
       </div>
       <nav className="conecta-atalhos" aria-label="Atalhos no celular">
         {[[House, '/', 'Início'], [BookOpen, '/estudos', 'Estudos'], [CalendarDays, '/calendario', 'Calendário'], [Newspaper, '/jornal', 'Jornal']].map(([Icone, rota, nome]) =>
-          <NavLink key={rota} to={rota} end={rota === '/'}><Icone size={20} aria-hidden="true" />{nome}</NavLink>)}
+          <NavLink key={rota} to={rota} end={rota === '/'}><Icone size={20} aria-hidden="true" />{nome}</NavLink>)}<button type="button" onClick={() => document.querySelector('.menu-toggle')?.click()}><Menu size={20} aria-hidden="true"/>Mais</button>
       </nav>
       <CookieNotice />
     </div>
   );
 }
+
 

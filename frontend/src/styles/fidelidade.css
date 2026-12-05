@@ -1,0 +1,112 @@
+/* Regras finais compartilhadas por todas as páginas. */
+body,button,input,select,textarea {font-family:var(--font-body);color:var(--color-deep)}
+h1,h2,h3,h4 {font-family:var(--font-body);letter-spacing:-.035em}
+.app-shell .app-main {min-width:0}
+.app-shell .site-main>.container {width:100%;max-width:none}
+.app-shell .site-main {padding:20px 24px}
+.app-shell .topbar-search {flex:0 1 675px;width:675px;font-size:18px}
+.app-shell .topbar-avatar {width:52px;height:52px;font-size:25px}
+.app-shell .topbar-profile {font-size:20px;margin-left:auto}
+.app-shell .sidebar-art {width:calc(100% + 32px);max-width:none;margin:auto -16px -20px}
+.app-shell .sidebar-brand {padding:0}
+.app-shell .sidebar-link {gap:20px}
+.app-shell .sidebar-link svg {width:25px;height:25px}
+.app-shell .sidebar-link.is-active::before {display:none}
+.app-shell .sidebar-link.is-active {box-shadow:none}
+.arte-estudos {width:36%;height:220px;flex:none;align-self:flex-end}
+.inicio-gea .boas-vindas {padding:24px 36px 0;gap:0}
+.inicio-gea .boas-vindas>div {align-self:center;padding-bottom:26px}
+.inicio-gea .boas-vindas h1 {font-size:clamp(36px,3.65vw,60px)}
+.inicio-gea .boas-vindas p {font-size:18px}
+.inicio-gea .hero-actions a {font-size:17px}
+.inicio-acessos a {line-height:1.15;min-width:0;gap:6px}
+.inicio-acessos a>svg:last-child {width:14px;margin-left:auto}
+.inicio-acessos a:nth-child(2)>svg:first-child {color:var(--color-cyan)}
+.inicio-acessos a:nth-child(3)>svg:first-child,.inicio-acessos a:nth-child(5)>svg:first-child {color:var(--color-pink)}
+.inicio-acessos a:nth-child(6)>svg:first-child {color:var(--color-warning-border)}
+.container>h1,.cal-principal>h1 {display:flex;align-items:center;gap:16px;font-size:clamp(26px,2.8vw,44px);margin:10px 0}
+.container>h1>svg,.cal-principal>h1>svg {width:64px;height:64px;padding:14px;border-radius:17px;background:var(--color-blue);color:var(--color-white);flex:none}
+.card,.inicio-painel {border-radius:18px;box-shadow:var(--shadow-card)}
+.painel-cal {gap:24px;grid-template-columns:minmax(0,2.4fr) minmax(260px,1fr)}
+.painel-cal .cal-toolbar {margin:32px 0 20px;gap:16px}
+.painel-cal .cal-title {font-size:28px}
+.painel-cal .cal-grid {padding:16px;background:var(--color-white);border:1px solid var(--color-border);border-radius:22px;gap:5px}
+.painel-cal .cal-cell {min-height:86px;background:var(--color-background);border:1px solid var(--color-border);border-radius:9px}
+.painel-cal .cal-cell.is-today {border:2px solid var(--color-blue)}
+.painel-cal .cal-lateral {gap:24px;padding-top:10px}
+.painel-cal .cal-lateral .card {padding:24px}
+.cal-lateral h2 {font-size:23px}
+.cal-lateral summary {padding:14px 0;border-bottom:1px solid var(--color-border)}
+.jornal-painel .news-grid-page {grid-template-columns:repeat(3,minmax(0,1fr));align-items:start}
+.jornal-painel .news-card:first-child {grid-column:span 2}
+.jornal-painel .news-card {padding:14px}
+.jornal-painel .news-image {width:100%;aspect-ratio:16/9;object-fit:cover;border-radius:12px}
+.jornal-painel .news-card h3 {font-size:22px}
+.conecta-atalhos {grid-template-columns:repeat(5,minmax(0,1fr))}
+.conecta-atalhos button {border:0;background:none;font:inherit;color:var(--color-deep);display:grid;justify-items:center;align-content:center;min-height:52px;gap:2px}
+@media(min-width:1200px){.app-shell{display:grid;grid-template-columns:268px minmax(0,1fr)}.app-shell .app-main{margin-left:0}.app-shell .app-sidebar{width:268px}.app-shell .topbar{padding:12px 40px;height:76px}.app-shell .site-main{padding-top:18px}}
+@media(max-width:1199px){.painel-cal{grid-template-columns:1fr}.cal-lateral{grid-template-columns:1fr 1fr}.inicio-gea .boas-vindas h1{font-size:38px}}
+@media(max-width:767px){
+ .app-shell .site-main{padding:18px 14px}.app-shell .site-header{background:var(--color-blue);color:white}
+ .site-header .brand{display:flex;gap:12px;text-decoration:none;align-items:center}.site-header .brand-logo{height:48px;width:48px;border:2px solid var(--color-cyan);border-radius:12px}
+ .site-header .marca-texto{font-size:24px}.site-header .marca-texto small{font-size:15px}.site-header .menu-toggle{color:white}
+ .container>h1,.cal-principal>h1{font-size:26px;gap:10px}.container>h1>svg,.cal-principal>h1>svg{width:48px;height:48px;padding:10px}
+ .cal-lateral{grid-template-columns:1fr}.painel-cal .cal-grid{padding:6px;gap:3px}.painel-cal .cal-cell{min-height:64px;padding:4px;min-width:0}
+ .painel-cal .cal-title{font-size:20px}.painel-cal .cal-toolbar{margin-top:18px}
+ .jornal-painel .news-grid-page{grid-template-columns:1fr}.jornal-painel .news-card:first-child{grid-column:auto}
+ .inicio-gea .boas-vindas{padding:20px;min-height:210px}.inicio-gea .boas-vindas h1{font-size:32px}.inicio-gea .boas-vindas p{font-size:16px}
+ .arte-estudos{width:28%;height:auto}.inicio-gea .boas-vindas>div{padding:0;min-width:0}
+ .privacy-notice{bottom:calc(70px + env(safe-area-inset-bottom))}
+}
+
+.participacao-pagina .ideia-banner{width:calc(70% - 16px);min-height:216px}
+.participacao-pagina .sugestoes-painel{display:grid;grid-template-columns:minmax(0,2.4fr) minmax(260px,1fr);gap:24px;align-items:start}
+.participacao-pagina .sugestoes-painel>form{grid-column:2;grid-row:1;margin-top:-240px}
+.participacao-pagina .sugestoes-painel>section{grid-column:1;grid-row:1}
+.participacao-pagina .sugestoes-lista>li{display:grid;grid-template-columns:1fr auto;gap:10px;border:1px solid var(--color-border);border-radius:14px;padding:18px}
+.participacao-pagina .sugestao-texto{grid-column:1/-1;margin:0}
+.ideia-lampada{color:var(--color-yellow)}
+.cal-chip{width:100%;text-align:left;cursor:pointer;border:0;font:inherit}
+.evento-abrir{background:none;border:0;text-align:left;font:700 1.1rem var(--font-body);cursor:pointer;padding:8px 0}
+.app-sidebar .sidebar-art{flex-shrink:0;min-height:130px}
+@media(max-width:1100px){.participacao-pagina .ideia-banner{width:100%}.participacao-pagina .sugestoes-painel{grid-template-columns:1fr}.participacao-pagina .sugestoes-painel>form{grid-column:1;grid-row:2;margin:0}.participacao-pagina .sugestoes-painel>section{grid-column:1;grid-row:1}}
+.perfil-metricas{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px}
+.perfil-metricas section{display:grid;grid-template-columns:auto 1fr;gap:8px;align-items:center}
+.perfil-metricas svg{width:40px;height:40px;color:var(--color-blue)}
+.perfil-metricas strong{font-size:36px}.perfil-metricas span{grid-column:2}
+.perfil-grafico{display:flex;align-items:end;justify-content:space-between;gap:10px;min-height:195px;border-bottom:1px solid var(--color-border)}
+.perfil-grafico>div{display:flex;flex:1;flex-direction:column;align-items:center;gap:7px;min-width:0}
+.perfil-grafico span{width:85%;background:var(--color-blue);border-radius:6px 6px 0 0}
+.perfil-grafico>div:nth-child(even) span{background:var(--color-cyan)}
+.perfil-progresso{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:18px 0}
+.perfil-progresso progress{width:100%;accent-color:var(--color-blue)}
+@media(max-width:767px){.perfil-metricas{grid-template-columns:1fr}.perfil-grafico{gap:5px}.perfil-grafico small{font-size:12px}}
+.editorial-colunas{display:grid;grid-template-columns:minmax(0,3.4fr) minmax(230px,1fr);gap:20px}
+.editorial-colunas>div{min-width:0}
+.editorial-lateral{display:grid;align-content:start;gap:20px}
+.editorial-lateral .card a{display:block;padding:15px 0;border-bottom:1px solid var(--color-border);text-decoration:none;color:var(--color-deep)}
+.editorial-colunas .news-card:first-child{grid-row:span 2}
+.inicio-noticia{display:flex;gap:16px;margin:10px 0}
+.inicio-noticia img{width:30%;max-height:120px;object-fit:cover;border-radius:12px}
+.inicio-noticia a{font-weight:800;text-decoration:none}
+.inicio-noticia p{margin:5px 0}
+@media(max-width:1000px){.editorial-colunas{grid-template-columns:1fr}}
+@media(min-width:1100px){.app-shell .app-sidebar{gap:8px}.app-shell .sidebar-link{min-height:48px}.app-shell .sidebar-brand{margin-bottom:25px}.app-shell .sidebar-estudos{margin-top:10px}.app-shell .sidebar-art{height:120px;min-height:120px;object-fit:cover}}
+@media(max-width:1199px){.container.painel-cal{grid-template-columns:minmax(0,1fr)}.cal-principal,.cal-lateral{min-width:0}.cal-toolbar{flex-wrap:wrap}.cal-nav{max-width:100%}}
+
+.banner-metas {
+  position:relative;isolation:isolate;overflow:hidden;
+  display:grid;grid-template-columns:20% minmax(0,1fr) 10%;align-items:center;gap:3%;
+  aspect-ratio:3.4/1;min-height:112px;padding:5% 4%;
+  border-radius:18px;background:var(--color-yellow);color:var(--color-deep);text-decoration:none;
+}
+.banner-metas-ondas {position:absolute;inset:0;width:100%;height:100%;z-index:-1}
+.banner-metas-alvo {width:100%;height:auto;object-fit:contain;filter:drop-shadow(0 3px 2px rgba(16,20,63,.12))}
+.banner-metas-texto {display:grid;gap:6px}
+.banner-metas-texto strong {font:800 clamp(15px,1.4vw,24px)/1.12 var(--font-body);letter-spacing:-.04em}
+.banner-metas-texto>span {font:500 clamp(12px,1vw,17px)/1.35 var(--font-body)}
+.banner-metas-seta {display:grid;place-items:center;aspect-ratio:1;border-radius:50%;background:var(--color-white);box-shadow:0 2px 5px rgba(16,20,63,.16);transition:transform 180ms ease}
+.banner-metas-seta svg {width:70%;height:70%;stroke-width:3}
+.banner-metas:hover .banner-metas-seta {transform:translateX(2px)}
+@media(prefers-reduced-motion:reduce){.banner-metas-seta{transition:none}}
+@media(max-width:767px){.banner-metas-texto strong{font-size:19px}.banner-metas-texto>span{font-size:14px}}

@@ -24,9 +24,11 @@ function Arte({nome,classe=''}) { return <img className={'ce-arte '+classe} alt=
 function Barra({valor,rotulo}) { return <div className="ce-barra"><progress max="100" value={valor} aria-label={rotulo} /><span>{valor}%</span></div>; }
 
 export default function Dashboard({ aluno, ano, nome, grade, rotulo, editar, admin }) {
-  const [modal, abrir] = useState('');
+  const params = new URLSearchParams(window.location.search);
+  const entrada = params.get('abrir');
+  const [modal, abrir] = useState(() => ['acervo','cartao','tarefa','meta','praticar','desempenho','foco'].includes(entrada) ? entrada : '');
   const [termo, digitar] = useState('');
-  const [filtros, filtrar] = useState({});
+  const [filtros, filtrar] = useState(() => ({ disciplina: params.get('disciplina') || '', termo: params.get('termo') || '' }));
   const [versao, atualizar] = useState(0);
   const [aviso, informar] = useState('');
   const [ocupado, ocupar] = useState(false);
@@ -77,7 +79,7 @@ export default function Dashboard({ aluno, ano, nome, grade, rotulo, editar, adm
         <div className="ce-saudacao"><h2>Olá, <mark>{nome?.trim().split(/\s+/)[0] || 'estudante'}!</mark></h2>
         <p>Pronto para estudar? Pesquise um conteúdo, explore materiais e organize seus estudos.</p>
         <form role="search" onSubmit={e=>{e.preventDefault();buscar({termo:termo.trim()});}}>
-          <button aria-label="Pesquisar no acervo"><Search size={19}/></button><input ref={pesquisa} aria-label="O que você quer estudar hoje?" type="search" maxLength={100} value={termo} onChange={e=>digitar(e.target.value)} placeholder="O que você quer estudar hoje?"/>
+          <button aria-label="Pesquisar no acervo"><Search size={19}/></button><input ref={pesquisa} aria-label="O que você quer aprender hoje?" type="search" maxLength={100} value={termo} onChange={e=>digitar(e.target.value)} placeholder="O que você quer aprender hoje?"/>
         </form></div>
       </section>
       <section className="ce-continuar"><h2><Play size={17}/> Continue estudando</h2>
@@ -123,4 +125,7 @@ export default function Dashboard({ aluno, ano, nome, grade, rotulo, editar, adm
     </Janela>}
   </div>;
 }
+
+
+
 

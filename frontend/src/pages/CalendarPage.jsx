@@ -1,3 +1,5 @@
+import { Link } from 'react-router-dom';
+import { Janela } from '../components/estudos/Ferramentas.jsx';
 import { usePageMeta } from '../hooks/usePageMeta.js';
 import { useState } from 'react';
 import { ChevronLeft, ChevronRight, CalendarDays } from 'lucide-react';
@@ -54,9 +56,8 @@ const formatarDataLonga = (valor) =>
 
 export default function CalendarPage() {
   usePageMeta({ titulo: 'Calendário escolar', descricao: 'Avaliações, entregas, eventos e atividades do Grêmio Estudantil.' });
-  const [visao, setVisao] = useState(() =>
-    typeof window !== 'undefined' && window.matchMedia?.('(max-width: 899px)')?.matches ? 'lista' : 'mes',
-  );
+  const [visao, setVisao] = useState('mes');
+  const [selecionado, selecionar] = useState(null);
   const [cursor, setCursor] = useState(() => new Date());
   const hoje = new Date();
 
@@ -68,7 +69,8 @@ export default function CalendarPage() {
     () => supabase.from('eventos').select('*').gte('inicio', inicioISO).lt('inicio', fimISO).order('inicio'),
     [inicioISO, fimISO],
   );
-  const eventos = data ?? [];
+  const [ocultas, ocultar] = useState([]);
+  const eventos = (data ?? []).filter(item => !ocultas.includes(item.categoria));
 
   const eventosDoDia = (dia) => eventos.filter((e) => mesmoDia(new Date(e.inicio), dia));
 
@@ -95,8 +97,8 @@ export default function CalendarPage() {
   });
 
   return (
-    <div className="container">
-      <h1>Calendário escolar</h1>
+    <div className="container painel-cal"><div className="cal-principal">
+      <h1><CalendarDays aria-hidden="true" /> Calendário escolar</h1><p>Compromissos, avaliações, entregas e eventos.</p>
 
       <div className="cal-toolbar">
         <div className="cal-nav">
@@ -153,9 +155,9 @@ export default function CalendarPage() {
               >
                 <span className="cal-day">{dia.getDate()}</span>
                 {itens.map((e) => (
-                  <span key={e.id} className={`cal-chip ${CATEGORIAS[e.categoria]?.classe ?? ''}`} title={e.titulo}>
+                  <button type="button" onClick={() => selecionar(e)} key={e.id} className={`cal-chip ${CATEGORIAS[e.categoria]?.classe ?? ''}`} title={e.titulo}>
                     {e.titulo}
-                  </span>
+                  </button>
                 ))}
               </div>
             );
@@ -193,7 +195,7 @@ export default function CalendarPage() {
             {eventos.map((e) => (
               <li key={e.id} className={`event-item event-item-card ${CATEGORIAS[e.categoria]?.classe ?? ''}`}>
                 <span className="event-date">{formatarDataLonga(e.inicio)} às {formatarHora(e.inicio)}</span>
-                <strong>{e.titulo}</strong>
+                <button className="evento-abrir" onClick={() => selecionar(e)}>{e.titulo}</button>
                 {e.descricao && <span className="muted">{e.descricao}</span>}
                 <span className="cat-tag">{CATEGORIAS[e.categoria]?.rotulo}</span>
               </li>
@@ -201,6 +203,10 @@ export default function CalendarPage() {
           </ul>
         )
       )}
-    </div>
+    </div><aside className="cal-lateral"><section className="card"><h2>Próximos compromissos</h2>{eventos.filter(e => new Date(e.inicio) >= hoje).slice(0,4).map(e => <details key={e.id}><summary>{e.titulo}</summary><p>{formatarDataLonga(e.inicio)} · {formatarHora(e.inicio)}</p>{e.descricao && <p>{e.descricao}</p>}</details>)}{!loading && !error && !eventos.some(e => new Date(e.inicio) >= hoje) && <p>Nenhum compromisso futuro neste período.</p>}</section>
+      <fieldset className="card"><legend>Filtros</legend>{Object.entries(CATEGORIAS).map(([id,cat]) => <label key={id}><input type="checkbox" checked={!ocultas.includes(id)} onChange={() => ocultar(lista => lista.includes(id) ? lista.filter(c => c !== id) : [...lista,id])} /> {cat.rotulo}</label>)}</fieldset><Link className="inicio-chamada" to="/estudos?abrir=tarefa"><img src="/estudos/calendario.webp" alt=""/><span>Integre seus estudos<br/><small>Planeje suas revisões</small></span></Link></aside>
+      {selecionado && <Janela titulo="Detalhes do compromisso" fechar={() => selecionar(null)}><h2>{selecionado.titulo}</h2><p>{formatarDataLonga(selecionado.inicio)}</p><p>{formatarHora(selecionado.inicio)}</p>{selecionado.descricao && <p>{selecionado.descricao}</p>}<Link className="button button-primary" to="/estudos?abrir=tarefa">Abrir meu planejamento</Link></Janela>}</div>
   );
 }
+
+

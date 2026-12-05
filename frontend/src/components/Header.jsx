@@ -57,7 +57,7 @@ export default function Header() {
     <header ref={cabecalho} className="site-header">
       <div className="container header-inner">
         <Link to="/" className="brand" aria-label="Página inicial da Chapa Connecta">
-          <LogoConecta className="brand-logo" tamanho="52px" />
+          <LogoConecta className="brand-logo" tamanho="52px" /><span className="marca-texto">Conecta<small>GEA</small></span>
         </Link>
 
         <button
@@ -98,3 +98,4 @@ export default function Header() {
     </header>
   );
 }
+

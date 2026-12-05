@@ -1,3 +1,4 @@
+import { useLocation } from 'react-router-dom';
 import { useEffect, useState } from 'react';
 import { useAuth } from '../hooks/useAuth.jsx';
 import { usePageMeta } from '../hooks/usePageMeta.js';
@@ -79,8 +80,10 @@ function Painel({ aluno, nome, admin }) {
 
 export default function EstudosPage() {
   usePageMeta({ titulo: 'Central de Estudos', privada: true });
+  const { search } = useLocation();
   const { session, perfil, eAdministrador } = useAuth();
-  return <Painel key={session.user.id} aluno={session.user.id} nome={perfil?.nome} admin={eAdministrador} />;
+  return <Painel key={session.user.id + search} aluno={session.user.id} nome={perfil?.nome} admin={eAdministrador} />;
 }
+
 
 

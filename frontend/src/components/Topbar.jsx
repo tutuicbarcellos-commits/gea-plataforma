@@ -11,7 +11,7 @@ export default function Topbar() {
   function buscar(evento) {
     evento.preventDefault();
     const limpo = termo.trim().slice(0, 80);
-    navigate(`/busca?q=${encodeURIComponent(limpo)}`);
+    navigate(`/estudos?abrir=acervo&termo=${encodeURIComponent(limpo)}`);
   }
 
   const inicial = perfil?.nome?.charAt(0)?.toUpperCase();
@@ -19,14 +19,14 @@ export default function Topbar() {
   return (
     <header className="topbar">
       <form className="topbar-search" role="search" onSubmit={buscar}>
-        <label htmlFor="busca-global" className="visually-hidden">Buscar notícias e eventos</label>
+        <label htmlFor="busca-global" className="visually-hidden">Buscar conteúdos, exercícios e materiais</label>
         <Search size={18} aria-hidden="true" />
         <input
           id="busca-global"
           type="search"
           value={termo}
           onChange={(e) => setTermo(e.target.value)}
-          placeholder="Buscar notícias e eventos"
+          placeholder="Buscar conteúdos, exercícios e materiais"
           maxLength={80}
         />
       </form>
@@ -37,3 +37,5 @@ export default function Topbar() {
     </header>
   );
 }
+
+

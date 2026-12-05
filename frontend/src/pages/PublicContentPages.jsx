@@ -30,28 +30,14 @@ export function ApresentacaoPage() {
 
 export function ParticipacaoPage() {
   usePageMeta({ titulo: 'Central de sugestões', descricao: 'Envie sugestões e acompanhe seu andamento.' });
-
-  return (
-    <div className="container">
-      <h1>Central de sugestões</h1>
-      <p className="muted">Envie sugestões ao Grêmio e acompanhe o andamento de cada uma.</p>
-      <div className="grid-two section-gap">
-        <section className="card">
-          <MessagesSquare size={22} aria-hidden="true" className="section-icon" />
-          <h2>Como participar</h2>
-          <p>
-            Entre com sua conta de estudante para enviar uma sugestão. Somente você e a administração do Grêmio podem ler a mensagem.
-          </p>
-          <div className="participacao-links">
-            <Link className="text-link" to="/privacidade">Como seus dados são usados</Link>
-          </div>
-        </section>
-        <FormularioSugestao />
-      </div>
-    </div>
-  );
+  return <div className="container participacao-pagina">
+    <h1><MessagesSquare aria-hidden="true"/>Central de sugestões</h1>
+    <p>Envie sugestões ao Grêmio e acompanhe o andamento de cada uma.</p>
+    <div className="ideia-banner"><span className="ideia-lampada" aria-hidden="true"><MessagesSquare size={72}/></span><div><h2>Sua ideia <mark>importa</mark></h2><p>Ajude a melhorar nossa comunidade escolar.</p></div></div>
+    <FormularioSugestao/>
+    <details className="card section-gap"><summary>Perguntas frequentes</summary><h2>Quem pode ler minha sugestão?</h2><p>Somente você e a administração do Grêmio podem ler a mensagem.</p><Link to="/privacidade">Como seus dados são usados</Link></details>
+  </div>;
 }
-
 export function PrivacidadePage() {
   usePageMeta({ titulo: 'Política de privacidade', descricao: 'Como o GEA coleta, usa e protege os dados de estudantes e visitantes.' });
 
@@ -101,3 +87,5 @@ export function PrivacidadePage() {
     </div>
   );
 }
+
+
