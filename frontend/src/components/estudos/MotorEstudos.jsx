@@ -1,3 +1,5 @@
+import FontesEstudo from './FontesEstudo.jsx';
+import ConsultaExterna from './ConsultaExterna.jsx';
 import { useEffect, useRef, useState } from 'react';
 import { BookOpen, ExternalLink, Search } from 'lucide-react';
 import { supabase } from '../../lib/supabase.js';
@@ -91,7 +93,8 @@ export default function MotorEstudos({ aluno, anoPerfil, grade, rotulo, inicial 
         {buscando ? <p role="status">Pesquisando materiais…</p> : resultados.error ?
           <p role="alert">Não foi possível pesquisar. <button onClick={() => setRecarregar(v => v + 1)}>Tentar novamente</button></p> :
           <>
-            {!resultados.data?.length && <p>Ainda não há material para essa seleção. Você pode pesquisar na fonte externa ou criar uma sessão individual.</p>}
+            {!resultados.data?.length && <p>Ainda não há material para essa seleção. Você pode iniciar uma sessão individual.</p>}
+            {!resultados.data?.length && consulta.length >= 2 && <ConsultaExterna key={consulta} termo={consulta} />}
             <ul className="est-lista">{resultados.data?.slice(0,tamanhoPagina).map(item => <li key={item.id}>
               <small>{item.etapa} · {item.disciplina} · {rotulo(item.ano)}</small>
               <h3>{item.titulo}</h3>
@@ -113,7 +116,7 @@ export default function MotorEstudos({ aluno, anoPerfil, grade, rotulo, inicial 
             </div>
           </>}
         {termo.trim().length >= 2 && <>
-          <a href={'https://pt.wikipedia.org/w/index.php?search=' + encodeURIComponent(termo.trim())} target="_blank" rel="noopener noreferrer">Pesquisar “{termo.trim()}” na Wikipédia</a>
+          <FontesEstudo termo={termo.trim()} disciplina={disciplina} serie={ano ? rotulo(ano) : null} />
           {disciplina ? <div className="est-acoes">
             <small>Registrar em {rotulo(anoAssunto)} · {disciplina}</small>
             <button disabled={ocupado} onClick={() => registrar('salvo', termo.trim(), disciplina)}>Salvar “{termo.trim()}” para depois</button>
@@ -126,6 +129,7 @@ export default function MotorEstudos({ aluno, anoPerfil, grade, rotulo, inicial 
     </div>
   </div>;
 }
+
 
 
 

@@ -84,22 +84,55 @@ export function Foco() {
   const [fase, alternar] = useState('Estudo');
   const [restante, contar] = useState(1500);
   const [fim, iniciar] = useState(null);
+  const audio = useRef(null);
+  const [som, definirSom] = useState(true);
+  const [aviso, avisar] = useState('');
+  useEffect(() => () => { audio.current?.close().catch(() => {}); }, []);
+  function prepararSom() {
+    const Contexto = window.AudioContext || window.webkitAudioContext;
+    if (!Contexto) return;
+    try {
+      audio.current ??= new Contexto();
+      audio.current.resume().catch(() => {});
+    } catch { /* O aviso visual continua disponível. */ }
+  }
   useEffect(() => {
     if (!fim) return;
     const timer=setInterval(() => {
       const segundos=Math.max(0,Math.ceil((fim-Date.now())/1000));
       contar(segundos);
-      if (!segundos) {iniciar(null); alternar(fase === 'Estudo' ? 'Pausa' : 'Estudo'); contar(60*(fase === 'Estudo' ? pausa : duracao));}
+      if (!segundos) {
+        clearInterval(timer);
+        avisar(fase === 'Estudo' ? 'Estudo concluído. Hora de descansar.' : 'Pausa concluída. Você pode voltar a estudar.');
+        if (som && audio.current?.state === 'running') {
+          const ctx = audio.current;
+          for (const [i, tom] of [523.25, 659.25].entries()) {
+            const nota = ctx.createOscillator();
+            const volume = ctx.createGain();
+            const inicio = ctx.currentTime + i * 0.24;
+            nota.frequency.value = tom;
+            volume.gain.setValueAtTime(0.0001, inicio);
+            volume.gain.exponentialRampToValueAtTime(0.055, inicio + 0.04);
+            volume.gain.exponentialRampToValueAtTime(0.0001, inicio + 0.46);
+            nota.connect(volume).connect(ctx.destination);
+            nota.onended = () => { nota.disconnect(); volume.disconnect(); };
+            nota.start(inicio);
+            nota.stop(inicio + 0.48);
+          }
+        }
+        iniciar(null); alternar(fase === 'Estudo' ? 'Pausa' : 'Estudo'); contar(60*(fase === 'Estudo' ? pausa : duracao));}
     },250);
     return () => clearInterval(timer);
-  }, [fim,fase,duracao,pausa]);
+  }, [fim,fase,duracao,pausa,som]);
   return <div className="ce-foco"><p>O temporizador fica ativo enquanto esta janela estiver aberta.</p>
     <div className="ce-form">{[['Estudo',duracao,configurar],['Pausa',pausa,configurarPausa]].map(([tipo,n,set]) =>
       <label key={tipo}>{tipo} em minutos<input disabled={Boolean(fim)} type="number" min="1" max="120" value={n} onChange={e => {
         const valor=Math.max(1,Math.min(120,Number(e.target.value))); set(valor); if(tipo===fase) contar(valor*60);
       }}/></label>)}</div>
     <strong role="timer">{String(Math.floor(restante/60)).padStart(2,'0')}:{String(restante%60).padStart(2,'0')}</strong>
-    <button onClick={() => iniciar(fim ? null : Date.now()+restante*1000)}>{fim ? 'Pausar' : 'Iniciar'} · {fase}</button>
+    <label><input type="checkbox" checked={som} onChange={e => { definirSom(e.target.checked); if (e.target.checked) prepararSom(); }} /> Som suave ao terminar</label><p role="status">{aviso}</p>
+    <button onClick={() => { avisar(''); if (!fim && som) prepararSom(); iniciar(fim ? null : Date.now()+restante*1000); }}>{fim ? 'Pausar' : 'Iniciar'} · {fase}</button>
     <button onClick={() => {iniciar(null); alternar('Estudo'); contar(duracao*60);}}>Reiniciar</button>
   </div>;
 }
+
