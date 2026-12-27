@@ -113,6 +113,11 @@ export default function MotorEstudos({
     [ano, disciplina, etapa, assunto, pagina, recarregar],
   );
   const buscando = resultados.loading || (temaValido ? termo.trim() : "") !== consulta;
+  // A origem do material pode vir de registros antigos; não basta remover a API.
+  // O último resultado é reservado à paginação e não deve entrar nesta página.
+  const materiaisVisiveis = (resultados.data || []).slice(0, tamanhoPagina).filter(item =>
+    !/wikip[eé]dia|wikimedia|wikidata/i.test([item.fonte, item.url].join(" ")),
+  );
 
   function pesquisar(item) {
     setAno(item.ano);
@@ -391,11 +396,11 @@ export default function MotorEstudos({
             </p>
           ) : (
             <>
-              {!aula && !resultados.data?.length && (
+              {!aula && !materiaisVisiveis.length && (
                 <p>Ainda não há material interno para essa seleção. Consulte as videoaulas e os portais educacionais, ou ajuste os filtros.</p>
               )}
               <ul className="est-lista">
-                {resultados.data?.slice(0, tamanhoPagina).map((item) => (
+                {materiaisVisiveis.map((item) => (
                   <li key={item.id}>
                     <small>
                       {item.etapa} · {item.disciplina} · {rotulo(item.ano)}

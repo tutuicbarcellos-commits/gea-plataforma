@@ -84,11 +84,17 @@ function cobertura(consulta, alvo) {
 export function relevancia(consulta, titulo, descricao="") {
   const t = tokens(titulo);
   const d = tokens(String(descricao || "").slice(0,1200));
-  const foco = tokens(consulta.principal);
+  // A grafia numérica de grau/lei também expressa uma distinção de assunto.
+  // Não confundir com a série escolar ("1º ano", por exemplo).
+  const ordinaisPorExtenso = texto => normalizar(texto)
+    .replace(/\b([12])(?:o|a)?\s+(grau|lei)\b/g, (_, n, termo) =>
+      (termo === "lei" ? (n === "1" ? "primeira" : "segunda") : (n === "1" ? "primeiro" : "segundo")) + " " + termo);
+  const foco = tokens(ordinaisPorExtenso(consulta.principal));
+  const tituloConflitos = tokens(ordinaisPorExtenso(titulo));
   // Não confunde subtemas que diferem por uma palavra essencial.
   for (const grupo of [["primeiro","segundo"],["primeira","segunda"],["sensivel","latente"],["senos","cossenos"],["mitose","meiose"],["anabolismo","catabolismo"]]) {
     const escolhido = grupo.find(p=>foco.includes(p));
-    if (escolhido && !t.includes(escolhido) && grupo.some(p=>p!==escolhido && t.includes(p))) return 0;
+    if (escolhido && !tituloConflitos.includes(escolhido) && grupo.some(p=>p!==escolhido && tituloConflitos.includes(p))) return 0;
   }
   let melhor = 0;
   for (const variante of consulta.variantes) {

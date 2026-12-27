@@ -50,3 +50,18 @@ test("consulta ambígua não é fabricada nem equiparada a tópico remoto",()=>{
   assert.equal(relevancia(prepararConsulta("calor sensível"),"Calor latente"),0);
   assert.equal(relevancia(prepararConsulta("Lei dos senos"),"Lei dos cossenos"),0);
 });
+
+
+test("descrição repetida não compensa título fora do assunto ou ordinal incompatível",()=>{
+  assert.equal(relevancia(prepararConsulta("replicação do DNA"),"Síntese proteica","replicação do DNA ".repeat(10)),0);
+  for (const [assunto, oposto, correto] of [
+    ["segunda lei de mendel","1ª lei de Mendel", "2ª lei de Mendel"],
+    ["primeira lei de mendel","2ª lei de Mendel", "1ª lei de Mendel"],
+    ["equação do segundo grau","equação de 1º grau", "equação de 2º grau"],
+    ["equação do primeiro grau","equação de 2º grau", "equação de 1º grau"],
+  ]) {
+    const consulta=prepararConsulta(assunto);
+    assert.equal(relevancia(consulta,oposto+" - videoaula",assunto),0);
+    assert.ok(relevancia(consulta,correto+" - aula do 1º ano",assunto)>0);
+  }
+});

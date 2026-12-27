@@ -49,6 +49,7 @@ DOMINIOS_LOCAIS = (
     ".localhost", ".local", ".internal", ".invalid", ".test", ".example",
     ".lan", ".onion", ".home", ".arpa", ".corp",
 )
+DOMINIOS_WIKI = ("wikipedia.org", "wikimedia.org", "wikidata.org")
 PARAMETROS_SECRETOS = {
     "token", "accesstoken", "refreshtoken", "auth", "authorization", "apikey",
     "password", "session", "sessionid", "signature", "sig", "xamzsignature",
@@ -127,6 +128,9 @@ def url_publica(row, chave):
             raise ValueError("parâmetro de credencial")
     except (TypeError, ValueError) as exc:
         raise LoteInvalido(f"{chave}: use endereço HTTPS de domínio público, sem credenciais") from exc
+    if any(host == dominio or host.endswith("." + dominio)
+           for dominio in DOMINIOS_WIKI):
+        raise LoteInvalido(f"{chave}: fonte enciclopédica excluída do acervo")
     # Verifica a forma, não a integridade, o destino de redirecionamentos ou DNS.
     return valor
 

@@ -4,6 +4,19 @@ import { useState } from "react";
 import { supabase } from "../../lib/supabase.js";
 import { useSupabaseQuery } from "../../hooks/useSupabaseQuery.js";
 const bucket = () => supabase.storage.from("gea-resumos");
+const dominiosBloqueados = ["wikipedia.org", "wikimedia.org", "wikidata.org"];
+// Retorna uma URL HTTPS normalizada ou null, sem consultar serviços externos.
+export function linkBiblioteca(url) {
+  if (typeof url !== "string") return null;
+  try {
+    const u = new URL(url);
+    const host = u.hostname.toLowerCase().replace(/\.$/, "");
+    if (u.protocol !== "https:" || u.username || u.password || !host ||
+        dominiosBloqueados.some(d => host === d || host.endsWith("." + d)))
+      return null;
+    return u.href;
+  } catch { return null; }
+}
 const formatos = {
   "application/pdf": ["pdf", "255044462d"],
   "image/png": ["png", "89504e470d0a1a0a"],
@@ -122,7 +135,10 @@ export default function Biblioteca({
         d.titulo='[Flashcards] '+d.titulo.slice(0,147)
       }
       if (file) d.arquivo = crypto.randomUUID() + "." + (await conferir(file));
-      if (d.url) d.url = new URL(d.url).href;
+      if (d.url) {
+        d.url = linkBiblioteca(d.url);
+        if (!d.url) throw Error("Use um link HTTPS válido de uma fonte educacional permitida. Wikipédia, Wikimedia e Wikidata não são aceitas.");
+      }
       const ok = await salvar(async () => {
         const r = await supabase
           .from("estudos_contribuicoes")
@@ -354,11 +370,11 @@ export default function Biblioteca({
                         Arquivar material
                       </button>
                     )}
-                  {i.url && (
-                    <a href={i.url} target="_blank" rel="noreferrer">
+                  {i.url && (linkBiblioteca(i.url) ? (
+                    <a href={linkBiblioteca(i.url)} target="_blank" rel="noopener noreferrer">
                       Abrir link
                     </a>
-                  )}
+                  ) : <small>Link indisponível por não atender às regras de fontes da biblioteca.</small>)}
                   {i.arquivo && (
                     <>
                       <button
@@ -380,6 +396,8 @@ export default function Biblioteca({
                             <summary>Recuperar envio interrompido</summary>
                             <input
                               type="file"
+                              aria-label={`Reenviar arquivo de ${i.titulo}`}
+                              accept=".pdf,.jpg,.jpeg,.png,.webp"
                               onChange={async (e) => {
                                 const f = e.target.files[0];
                                 if (!f) return;
@@ -456,7 +474,7 @@ export default function Biblioteca({
                     [true, false].map((sim) => (
                       <button
                         key={String(sim)}
-                        disabled={ocupado}
+                        disabled={ocupado || (sim && !!i.url && !linkBiblioteca(i.url))}
                         onClick={() =>
                           salvar(() =>
                             supabase.rpc("gea_moderar_revisao", {

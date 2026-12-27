@@ -61,12 +61,13 @@ export function ordenar(items, q, ano, confiaveis = []) {
     .sort((a, b) => b.score - a.score || b.views - a.views || a.id.localeCompare(b.id));
 }
 
-function supabaseClient(env, extra = {}) {
+function supabaseClient(env, token) {
   // A chave do YouTube e os tokens dos alunos nunca são retornados no JSON.
   return createClient(env.SUPABASE_URL || env.VITE_SUPABASE_URL,
     env.SUPABASE_PUBLISHABLE_KEY || env.VITE_SUPABASE_PUBLISHABLE_KEY,
     { auth:{persistSession:false, autoRefreshToken:false, detectSessionInUrl:false},
-      global: { fetch:(url, init={})=>fetch(url, {...init, signal:AbortSignal.any ? AbortSignal.any([init.signal, AbortSignal.timeout(3000)].filter(Boolean)) : AbortSignal.timeout(3000)}), ...extra } });
+      global: { ...(token ? {headers:{Authorization:"Bearer "+token}} : {}),
+        fetch:(url, init={})=>fetch(url, {...init, signal:AbortSignal.any ? AbortSignal.any([init.signal, AbortSignal.timeout(3000)].filter(Boolean)) : AbortSignal.timeout(3000)}) } });
 }
 async function verificarUsuario(token, env) {
   const {data:{user},error} = await supabaseClient(env).auth.getUser(token);
@@ -76,7 +77,7 @@ async function lerCuradoria(token, env) {
   // A tabela ainda pode não existir no ambiente. A consulta opcional não
   // interrompe a busca, e as políticas do Supabase continuam sendo aplicadas.
   try {
-    const {data,error} = await supabaseClient(env, {headers:{Authorization:"Bearer "+token}}).from("gea_canais").select("canal").limit(150);
+    const {data,error} = await supabaseClient(env, token).from("gea_canais").select("canal").limit(150);
     return error ? [] : (data || []).map(i=>i.canal);
   } catch { return []; }
 }
@@ -213,7 +214,7 @@ export default async function handler(req, res) {
   if (Number.isFinite(size)&&size>4096) return res.status(413).json({codigo:"ENTRADA",erro:"Consulta muito longa."});
   try {
     const [code,data]=await videos(req.body,req.headers.authorization);
-    if (code===429) res.setHeader("Retry-After", "60");
+    if (code===429) res.setHeader("Retry-After", data.codigo === "QUOTA" ? "300" : "60");
     return res.status(code).json(data);
   } catch { return res.status(502).json({codigo:"FONTE",erro:"Não foi possível pesquisar agora."}); }
 }

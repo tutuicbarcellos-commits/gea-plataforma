@@ -11,9 +11,20 @@ $$;
 revoke all on function public.gea_mesmo_ano(integer) from public, anon;
 grant execute on function public.gea_mesmo_ano(integer) to authenticated;
 
+-- Bloqueio conservador das fontes explicitamente excluídas do acervo.
+-- Não exclui legado: o autor e a administração podem revisar/arquivar.
+create function public.gea_fonte_permitida(p_url text, p_fonte text default null)
+returns boolean language sql immutable security invoker set search_path=pg_catalog as $$
+  select coalesce(p_url,'') !~* '^https://([a-z0-9-]+[.])*(wikipedia|wikimedia|wikidata)[.]org([./:]|$)'
+     and coalesce(p_fonte,'') !~* 'wikip[eé]dia|wikimedia|wikidata'
+$$;
+revoke all on function public.gea_fonte_permitida(text,text) from public,anon;
+grant execute on function public.gea_fonte_permitida(text,text) to authenticated;
+
 create or replace view public.gea_biblioteca with (security_barrier=true) as
  select id,titulo,assunto,disciplina,ano,trimestre,url,resumo,arquivo,criado_em
  from public.estudos_contribuicoes where estado='Aprovado'
+ and public.gea_fonte_permitida(url)
  and (public.gea_mesmo_ano(ano) or (select public.e_administrador()));
 
 create or replace function public.gea_arquivo_liberado(caminho text) returns boolean
@@ -26,14 +37,27 @@ $$;
 -- As cópias de resumos/links aprovados também aparecem no acervo.
 -- O RPC de busca é security invoker e, assim, preserva a mesma restrição.
 alter policy recursos_publicados on public.estudos_recursos using (
- publicado and (fonte <> 'Biblioteca colaborativa' or
+ publicado and public.gea_fonte_permitida(url,fonte) and (fonte <> 'Biblioteca colaborativa' or
                 public.gea_mesmo_ano(ano) or (select public.e_administrador()))
 );
 
 -- Autor mantém a consulta dos próprios envios e a moderação mantém sua fila.
 alter policy envios_enviar on public.estudos_contribuicoes with check (
- autor=(select auth.uid()) and public.gea_mesmo_ano(ano)
+ autor=(select auth.uid()) and public.gea_mesmo_ano(ano) and public.gea_fonte_permitida(url)
 );
+
+-- Rejeita a aprovação de um link legado bloqueado, preservando retirada/reprovação.
+create or replace function public.gea_moderar_revisao(p_id uuid, p_aprovar boolean, p_revisao integer)
+returns void language plpgsql security definer set search_path='' as $$
+begin
+ if auth.uid() is null or public.e_administrador() is not true then raise exception 'Acesso restrito.'; end if;
+ perform 1 from public.estudos_contribuicoes where id=p_id and revisao=p_revisao and estado='Aguardando moderação' for update;
+ if not found then raise exception 'O material mudou. Atualize a fila antes de continuar.'; end if;
+ if p_aprovar and exists(select 1 from public.estudos_contribuicoes where id=p_id and not public.gea_fonte_permitida(url)) then
+   raise exception 'Fonte não permitida no acervo.';
+ end if;
+ perform public.estudos_moderar_link(p_id,p_aprovar);
+end $$;
 
 -- Cotas por conta para limitar o crescimento e o abuso das filas de apoio.
 -- Os triggers usam security definer apenas para contagem, com search_path

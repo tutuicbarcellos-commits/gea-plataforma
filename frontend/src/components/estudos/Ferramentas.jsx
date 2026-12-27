@@ -75,13 +75,13 @@ export function Foco() {
   const [fase, alternar] = useState(inicial.fase);
   const [restante, contar] = useState(()=>inicial.fim ? Math.max(0,Math.ceil((inicial.fim-Date.now())/1000)) : inicial.restante);
   const [fim, iniciar] = useState(inicial.fim);
+  const [som, definirSom] = useState(() => inicial.som !== false);
   useEffect(()=>{
     try {
-      sessionStorage.setItem(focoKey, JSON.stringify({duracao,pausa,longa,fase,restante:fim?0:restante,fim}));
+      sessionStorage.setItem(focoKey, JSON.stringify({duracao,pausa,longa,fase,restante:fim?0:restante,fim,som}));
     } catch { /* continua em memória */ }
-  },[duracao,pausa,longa,fase,fim,restante]);
+  },[duracao,pausa,longa,fase,fim,restante,som]);
   const audio = useRef(null);
-  const [som, definirSom] = useState(true);
   const [aviso, avisar] = useState('');
   useEffect(() => () => { audio.current?.close().catch(() => {}); }, []);
   function prepararSom() {

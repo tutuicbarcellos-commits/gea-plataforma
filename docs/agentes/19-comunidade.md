@@ -1,0 +1,14 @@
+# Agente 19 — Comunidade e engajamento estudantil
+
+## Diagnóstico verificável
+- `Apoio.jsx:433+` — Monitoria recebe pedido de até 300 caracteres e inclui aviso de não inserir dados pessoais. As políticas de `0013_estudos.sql` permitem leitura somente pelo autor ou administrador e orientação apenas pelo administrador. O retorno indica horário de Brasília e local/orientações da escola; não há chat entre alunos. Em `0018_security_limits.sql`, a cota é de cinco pedidos por conta em 24h. Limite: o ano do pedido não é matrícula institucional verificada; antes do piloto a escola deve confirmar o vínculo ou limitar a simulação à equipe autorizada.
+- `Biblioteca.jsx` — contribuição, fila “Aguardando moderação”, materiais aprovados por ano, favoritos pessoais e denúncia. A segmentação de `0018` usa o ano selecionado pelo próprio estudante, não prova que pertence à turma. Arquivos exigem inspeção segura adicional; deixar uploads comunitários indisponíveis até política escolar aprovada.
+- `Apoio.jsx:143+` — o planejamento usa os resultados do próprio aluno para distribuir teoria/vídeo/prática/revisão, tratando ausência de amostra como dificuldade informada. Não usar notas de planejamento para comparar estudantes.
+
+## Piloto proposto (não iniciado)
+1. Em homologação, simular com contas fictícias dois anos distintos (6º e 3ª série), uma conta sem ano e uma administração designada. Verificar envio de resumo textual fictício, fila privada, aprovação/retirada, denúncia, pedido de monitoria, orientação e agenda pessoal. Confirmar que não há consulta entre anos indevida, comunicação direta com desconhecidos ou acesso a notas alheias.
+2. Antes de qualquer turma real, obter autorização escolar, confirmar matrícula, responsáveis pela moderação, prazo e canal de encaminhamento de conteúdo inadequado. Publicar regras curtas: respeito, autoria e fontes, sem contatos, fotos, segredos, dados pessoais ou assédio. Monitoria somente supervisionada, em ambiente escolar e sem contato pessoal externo.
+3. Após autorização, piloto voluntário de uma turma por ano, lançamento gradual, com adulto responsável. Incentivar metas privadas (ex.: concluir revisão e organizar estudo) e contribuição opcional de texto; nenhuma recompensa por volume, ranking, exposição de desempenho, notificação de marketing ou pressão para participação.
+4. Avaliar por turma apenas feedback voluntário agregado, dúvidas resolvidas, acessibilidade e tempo de moderação; não divulgar turmas com amostra pequena nem perfil individual. Critérios de interrupção: acesso indevido, material inadequado, denúncia não tratada, ausência de supervisão ou falha de privacidade. Sem coleta real ou campanhas nesta etapa.
+
+**Resultado:** plano de comunidade com participação segura, sem implantação, mudança de design, envio de comunicações ou tratamento de dados reais.

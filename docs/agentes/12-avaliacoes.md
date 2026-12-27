@@ -1,0 +1,6 @@
+# Agente 12 — Avaliações e correção
+
+- Revisei Trilha, Erros, Banco e o importador offline. A prática compara a alternativa selecionada com o gabarito e grava a pergunta, alternativas, acerto e explicação; simulado só mostra correção ao concluir. Erros agrega tentativas e considera superação após acertos em dias distintos. Banco exibe a fonte original e ligações a provas oficiais, separando atividades autorais.
+- Achado: embora a busca do acervo bloqueie resultados da Wikipédia, o importador de provas aceitava esses domínios como fonte da questão, do gabarito ou da autorização. Adicionei bloqueio exato de Wikipedia, Wikimedia e Wikidata (incluindo subdomínios), sem bloquear URLs legítimas com menção textual a esses nomes no caminho. Teste de regressão cobre os três campos.
+- Testes locais: `python -m unittest discover -s scripts -p 'test_importar_questoes.py'` — 13/13 OK; `npm test -w frontend -- --run src/test/trilhas.test.jsx src/test/erros.test.jsx` — 27/27 OK. Nenhuma prova real foi reproduzida/importada.
+- A validação offline não comprova licença, autenticidade, gabarito, destino de redirecionamentos ou persistência real em Supabase; nenhuma alteração remota. A revisão humana dos documentos originais e aplicação coordenada das migrações permanecem necessárias.

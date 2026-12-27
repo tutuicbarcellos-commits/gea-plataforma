@@ -65,6 +65,11 @@ try {
   const [{ id: pdf }] = await contribution(9,"PDF sintético",path);
   await rows("insert into storage.objects values('gea-resumos',$1)",[path]);
   await assert.rejects(contribution(8,"Envio em série alheia"));
+  await assert.rejects(rows(
+    "insert into estudos_contribuicoes(ano,disciplina,trimestre,assunto,titulo,url,autorizado) values(9,'Matemática',2,'Teste','Link bloqueado','https://pt.wikipedia.org/wiki/Teste',true)"
+  ),/row-level security/);
+  assert.equal((await rows("select gea_fonte_permitida('https://pt.wikipedia.org/wiki/Teste') as ok"))[0].ok,false);
+  assert.equal((await rows("select gea_fonte_permitida('https://portaldaobmep.impa.br/') as ok"))[0].ok,true);
   assert.equal(await storage(),1,"Autor deve acessar arquivo pendente.");
   await login(peer);
   await grade(peer,9);
@@ -73,7 +78,15 @@ try {
   await assert.rejects(approve(summary),"Aluno não modera.");
   await login(outsider);
   await grade(outsider,8);
+  await db.exec("reset role");
+  const [{id:legadoWiki}] = await rows(
+    "insert into estudos_contribuicoes(autor,ano,disciplina,trimestre,assunto,titulo,url,autorizado) values($1,9,'Matemática',2,'Teste','Legado wiki','https://pt.wikipedia.org/wiki/Teste',true) returning id",[admin]);
+  const [{id:legadoPublicado}] = await rows(
+    "insert into estudos_contribuicoes(autor,ano,disciplina,trimestre,assunto,titulo,url,autorizado,estado) values($1,9,'Matemática',2,'Teste','Legado publicado','https://pt.wikipedia.org/wiki/Teste',true,'Aprovado') returning id",[admin]);
   await login(admin,true);
+  await assert.rejects(approve(legadoWiki),/Fonte não permitida/);
+  await rows("select gea_moderar_revisao($1,false,0)",[legadoWiki]);
+  assert.equal(await visible(legadoPublicado),0);
   await approve(summary);
   await approve(pdf);
   assert.equal(await visible(summary),1,"Admin modera mesmo sem ano no perfil.");

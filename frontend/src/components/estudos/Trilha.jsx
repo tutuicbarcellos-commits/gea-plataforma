@@ -105,10 +105,11 @@ export function Desempenho({ aluno, retomar }) {
   if (error) return <p>Histórico indisponível. Confira a migração 0012.</p>;
   const resumo = new Map();
   for (const item of data) {
-    const soma = resumo.get(item.assunto) || { certas: 0, total: 0 };
+    const chave = JSON.stringify([item.disciplina, item.assunto]);
+    const soma = resumo.get(chave) || { assunto: item.assunto, disciplina: item.disciplina, certas: 0, total: 0 };
     soma.certas += item.acertos;
     soma.total += item.total;
-    resumo.set(item.assunto, soma);
+    resumo.set(chave, soma);
   }
   return (
     <section>
@@ -132,12 +133,12 @@ export function Desempenho({ aluno, retomar }) {
           </ol>
         </details>
       )}
-      {Array.from(resumo, ([assunto, { certas, total }]) => (
-        <p key={assunto}>
-          <strong>{assunto}</strong> · {certas}/{total} acertos (
+      {Array.from(resumo, ([chave, { assunto, disciplina, certas, total }]) => (
+        <p key={chave}>
+          <strong>{assunto}</strong> · {disciplina} · {certas}/{total} acertos (
           {Math.round((100 * certas) / total)}%){" "}
           <progress
-            aria-label={"Acertos em " + assunto}
+            aria-label={"Acertos em " + assunto + " · " + disciplina}
             max={total}
             value={certas}
           />
@@ -145,6 +146,7 @@ export function Desempenho({ aluno, retomar }) {
             onClick={() =>
               retomar({
                 termo: assunto,
+                disciplina,
                 etapa: certas / total < 0.7 ? "Aprender" : "Testar",
               })
             }

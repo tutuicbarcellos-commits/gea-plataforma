@@ -106,6 +106,17 @@ class ImportadorTest(unittest.TestCase):
         self.rejeitar(opcoes=["[Imagem 2]", "4", "5"])
         self.rejeitar(motivo="Conforme a figura acima, a alternativa 4 é correta.")
 
+    def test_fonte_enciclopedica_excluida_em_todos_campos(self):
+        for chave in ("fonte", "fonte_gabarito", "fonte_autorizacao"):
+            for url in ("https://pt.wikipedia.org/wiki/Sintetico",
+                        "https://commons.wikimedia.org/wiki/Sintetico",
+                        "https://www.wikidata.org/wiki/Sintetico"):
+                with self.subTest(chave=chave, url=url):
+                    self.rejeitar(**{chave: url})
+        item = fixture()
+        item["fonte"] = "https://example.org/curso/wikipedia-analise"
+        self.assertEqual(validar_lote([item])[0]["fonte"], item["fonte"])
+
     def test_pergunta_textual_sobre_tabela_periodica(self):
         item = fixture()
         item.update(

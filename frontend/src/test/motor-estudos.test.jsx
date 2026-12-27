@@ -93,3 +93,19 @@ it('não consulta videoaulas ao digitar de novo e evita registrar identificadore
   expect(registrarBusca.mock.calls).toEqual([['probabilidade']]);
   sessao.mockRestore();
 });
+
+it('não exibe fontes antigas da Wikipédia mesmo quando o banco ainda as retorna',async()=>{
+ const chain={select:()=>chain,eq:()=>chain,order:()=>chain,range:async()=>({data:[]}),limit:async()=>({data:[]})};
+ supabase.from.mockReturnValue(chain);
+ supabase.rpc.mockResolvedValue({data:[
+  {id:1,titulo:'Material legado',fonte:'Wikipédia em português',ano:9,disciplina:'História',etapa:'Aprender',assunto:'Teste'},
+  {id:2,titulo:'Material com link legado',fonte:'Colaborador',url:'https://pt.wikipedia.org/wiki/Teste',ano:9,disciplina:'História',etapa:'Aprender',assunto:'Teste'},
+  {id:4,titulo:'Material Wikidata',fonte:'Colaborador',url:'https://www.wikidata.org/wiki/Q1',ano:9,disciplina:'História',etapa:'Aprender',assunto:'Teste'},
+  {id:3,titulo:'Material escolar aprovado',fonte:'GEA',ano:9,disciplina:'História',etapa:'Aprender',assunto:'Teste'}
+ ]});
+ render(<MotorEstudos anoPerfil={9} aluno="teste" rotulo={String} grade={[]}/>);
+ expect(await screen.findByText('Material escolar aprovado')).toBeTruthy();
+ expect(screen.queryByText('Material legado')).toBeNull();
+ expect(screen.queryByText('Material com link legado')).toBeNull();
+ expect(screen.queryByText('Material Wikidata')).toBeNull();
+});

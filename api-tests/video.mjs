@@ -113,3 +113,31 @@ test("configuração faltante não consulta nada",async()=>{
   const fn=criarPesquisa({env:{},autenticar:()=>{throw Error("impossível");}});
   assert.equal((await fn({q:"Frações",ano:0}))[0],503);
 });
+test("curadoria usa a sessão verificada no PostgREST e nunca no YouTube",async t=>{
+  // Exercita o cliente real Supabase com transporte local simulado; sem rede.
+  const token="sessao-sintetica";
+  const curadoriaId=id(2);
+  const chamadasCuradoria=[];
+  t.mock.method(globalThis,"fetch",async (url,init)=>{
+    chamadasCuradoria.push({url:String(url),auth:new Headers(init.headers).get("Authorization")});
+    return new Response(JSON.stringify([{canal:curadoriaId}]),{status:200,headers:{"Content-Type":"application/json"}});
+  });
+  const chamadasYoutube=[];
+  const fn=criarPesquisa({
+    env, autenticar:async()=>({id:"usuario-teste"}),
+    buscar:async(url,init)=>{
+      chamadasYoutube.push({url,auth:new Headers(init.headers).get("Authorization")});
+      return new URL(url).pathname.endsWith("/search")?
+        resposta([{id:{videoId:id(1)}},{id:{videoId:curadoriaId}}]):
+        resposta([aula(1),aula(2)]);
+    },
+  });
+  const result=await fn({q:"Frações",ano:6},"Bearer "+token);
+  assert.equal(result[0],200);
+  assert.equal(chamadasCuradoria.length,1);
+  assert.match(chamadasCuradoria[0].url,/\/rest\/v1\/gea_canais\?/);
+  assert.equal(chamadasCuradoria[0].auth,"Bearer "+token);
+  assert.ok(chamadasYoutube.every(c=>!c.auth));
+  assert.equal(result[1][0].id,curadoriaId);
+  assert.equal(result[1][0].curado,true);
+});
