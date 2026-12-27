@@ -39,13 +39,13 @@ describe('estudo individual', () => {
     fireEvent.change(screen.getByLabelText('Ano para consulta'),{target:{value:'6'}});
     fireEvent.change(screen.getByLabelText('Disciplina'),{target:{value:'Português'}});
     fireEvent.change(screen.getByLabelText('Etapa'),{target:{value:'Revisar'}});
-    fireEvent.change(screen.getByRole('searchbox'),{target:{value:'Sujeito e predicado'}});
+    fireEvent.change(screen.getByRole('searchbox'),{target:{value:'tema escolar inexistente zzq'}});
     await waitFor(() => expect(supabase.rpc).toHaveBeenCalledWith('estudos_buscar_acervo', {
-      p_ano:6,p_disciplina:'Português',p_etapa:'Revisar',p_termo:'Sujeito e predicado',p_pagina:0,
+      p_ano:6,p_disciplina:'Português',p_etapa:'Revisar',p_termo:'tema escolar inexistente zzq',p_pagina:0,
     }));
     expect(await screen.findByText(/Ainda não há material/)).toBeTruthy();
-    fireEvent.click(screen.getByRole('button',{name:/Salvar “Sujeito e predicado”/}));
-    expect(insert).toHaveBeenCalledWith({ano:6, disciplina:'Português', assunto:'Sujeito e predicado', estado:'salvo'});
+    fireEvent.click(screen.getByRole('button',{name:/Salvar “tema escolar inexistente zzq”/}));
+    expect(insert).toHaveBeenCalledWith({ano:6, disciplina:'Português', assunto:'tema escolar inexistente zzq', estado:'salvo'});
     expect(await screen.findByText('Assunto salvo em Meu espaço de estudo.')).toBeTruthy();
   });
 });
@@ -73,13 +73,15 @@ it('abre a aula e explica a resposta quando a busca do topo não encontra regist
  vi.stubGlobal('fetch',fetchMock);
  try{
  render(<MotorEstudos anoPerfil={9} aluno="teste" rotulo={String} grade={[]} inicial={{termo:'fotossintese'}}/>);
- await screen.findByText(/Nenhuma leitura encontrada/);
- expect(fetchMock).toHaveBeenCalledTimes(1);
+ await screen.findByText('Outras fontes de estudo');
+ expect(fetchMock).not.toHaveBeenCalled();
  fireEvent.click(screen.getByText('Fotossíntese'));
  fireEvent.click(screen.getByRole('button',{name:'Da água'}));
  expect(screen.getByText(/Revise sua escolha/)).toBeTruthy();
- fireEvent.click(screen.getByRole('button',{name:'Do gás carbônico'}));
+ fireEvent.click(screen.getByRole('button',{name:'Do CO₂'}));
  expect(screen.getByText(/Acertou!/)).toBeTruthy();
  expect(screen.queryByText(/Ainda não há material/)).toBeNull();
  }finally{vi.unstubAllGlobals()}
 });
+
+it('omite materiais do banco que apontem para a Wikipédia',async()=>{ const chain={select:()=>chain,eq:()=>chain,order:()=>chain,range:async()=>({data:[]}),limit:async()=>({data:[]})}; supabase.from.mockReturnValue(chain); supabase.rpc.mockResolvedValue({data:[{id:1,titulo:'Material proibido',fonte:'Wikipédia',ano:9,disciplina:'História',etapa:'Aprender',assunto:'Teste',url:'https://pt.wikipedia.org/wiki/Teste'},{id:2,titulo:'Material autorizado',fonte:'GEA',ano:9,disciplina:'História',etapa:'Aprender',assunto:'Teste'}]}); render(<MotorEstudos anoPerfil={9} aluno="teste" rotulo={String} grade={[]}/>); expect(await screen.findByText('Material autorizado')).toBeTruthy(); expect(screen.queryByText('Material proibido')).toBeNull(); });
