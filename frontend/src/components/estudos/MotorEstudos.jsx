@@ -1,3 +1,4 @@
+import AcervoLocal, {filtrarAulas} from './AcervoLocal.jsx';
 import FontesEstudo from './FontesEstudo.jsx';
 import ConsultaExterna from './ConsultaExterna.jsx';
 import { useEffect, useRef, useState } from 'react';
@@ -25,7 +26,8 @@ export default function MotorEstudos({ aluno, anoPerfil, grade, rotulo, inicial 
   const [aberto, setAberto] = useState(null);
   const [ocupado, setOcupado] = useState(false);
   const [aviso, setAviso] = useState('');
-  const [externa, buscarExterna] = useState('');
+  const [externa, buscarExterna] = useState((inicial.termo || '').trim());
+  const locais = filtrarAulas(termo,disciplina,ano,grade,etapa);
   const campo = useRef(null);
   useEffect(() => { if(inicial.diario) document.querySelector('.est-diario')?.scrollIntoView({block:'start'}); }, [inicial.diario]);
   const anos = [...new Set(grade.map(item => item.ano))].sort((a,b) => a-b);
@@ -46,6 +48,7 @@ export default function MotorEstudos({ aluno, anoPerfil, grade, rotulo, inicial 
     setAno(item.ano);
     setDisciplina(item.disciplina);
     setTermo(item.assunto);
+    buscarExterna(item.assunto.trim());
     setEtapa('');
     setPagina(0);
     setAberto(null);
@@ -92,11 +95,12 @@ export default function MotorEstudos({ aluno, anoPerfil, grade, rotulo, inicial 
     <div className="est-colunas">
       <section className="card est-acervo" aria-labelledby="est-resultados">
         <h2 id="est-resultados">Acervo de estudos</h2>
-        {externa && externa === termo.trim() && <ConsultaExterna key={externa} termo={externa} />}
+        {pagina===0 && <AcervoLocal key={[termo,disciplina,ano,etapa].join('|')} lista={locais} etapa={etapa}/>}
+        {externa.length>=2 && externa === termo.trim() && <ConsultaExterna key={externa} termo={externa} />}
         {buscando ? <p role="status">Pesquisando materiais…</p> : resultados.error ?
           <p role="alert">Não foi possível pesquisar. <button onClick={() => setRecarregar(v => v + 1)}>Tentar novamente</button></p> :
           <>
-            {!resultados.data?.length && <p>Ainda não há material para essa seleção. Você pode iniciar uma sessão individual.</p>}
+            {!resultados.data?.length && !locais.length && <p>Ainda não há material para essa seleção. Experimente outro termo ou remova os filtros.</p>}
             <ul className="est-lista">{resultados.data?.slice(0,tamanhoPagina).map(item => <li key={item.id}>
               <small>{item.etapa} · {item.disciplina} · {rotulo(item.ano)}</small>
               <h3>{item.titulo}</h3>
@@ -125,6 +129,7 @@ export default function MotorEstudos({ aluno, anoPerfil, grade, rotulo, inicial 
             <button disabled={ocupado} onClick={() => registrar('em andamento', termo.trim(), disciplina)}>Estudar esse assunto</button>
           </div> : <p>Para registrar seu próprio assunto, selecione uma disciplina.</p>}
         </>}
+        {(ano||disciplina||etapa||termo) ? <button onClick={()=>{setAno(0);setDisciplina('');setEtapa('');setTermo('');buscarExterna('');setPagina(0);setAberto(null);campo.current?.focus()}}>Limpar busca e filtros</button> : null}
         <p role="status">{aviso}</p>
       </section>
       <Diario aluno={aluno} versao={versao} renovar={() => setVersao(v => v + 1)} pesquisar={pesquisar} />

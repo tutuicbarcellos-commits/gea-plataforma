@@ -13,7 +13,7 @@ describe('estudo individual', () => {
     render(<Fracoes />);
     fireEvent.change(screen.getByRole('slider'), {target: {value:'3'}});
     expect(screen.getByRole('status').textContent).toContain('75%');
-    fireEvent.change(screen.getByRole('combobox'), {target: {value:'2'}});
+    fireEvent.change(screen.getByLabelText(/Partes iguais do inteiro/), {target: {value:'2'}});
     expect(screen.getByRole('status').textContent).toContain('2/2');
   });
 
@@ -50,3 +50,36 @@ describe('estudo individual', () => {
   });
 });
 
+
+import {filtrarAulas} from '../components/estudos/AcervoLocal.jsx';
+import {gerar} from '../components/estudos/motorLocal.js';
+it('encontra temas mesmo sem registros e respeita os filtros',()=>{
+ const grade=[{ano:6,disciplina:'Ciências da Natureza'}];
+ expect(filtrarAulas('fotossintese','Ciências da Natureza',6,grade,'')[0].titulo).toBe('Fotossíntese');
+ expect(filtrarAulas('guerra fria','História',0,grade,'')).toHaveLength(1);
+ expect(filtrarAulas('guerra fria','Matemática',0,grade,'')).toHaveLength(0);
+ expect(filtrarAulas('equação de 2º grau','',0,grade,'')[0].titulo).toBe('Equação do segundo grau');
+ for(const a of filtrarAulas('','',0,grade,'')){
+  const [p,c,e,m]=gerar(a,0,0,3);
+  expect([p,c,e,m].every(Boolean)).toBe(true);
+  expect(c).not.toBe(e);
+ }
+});
+it('abre a aula e explica a resposta quando a busca do topo não encontra registros',async()=>{
+ const chain={select:()=>chain,eq:()=>chain,order:()=>chain,range:async()=>({data:[]}),limit:async()=>({data:[]})};
+ supabase.from.mockReturnValue(chain);
+ supabase.rpc.mockResolvedValue({data:[]});
+ const fetchMock=vi.fn(async()=>({ok:true,json:async()=>({query:{pages:[]}})}));
+ vi.stubGlobal('fetch',fetchMock);
+ try{
+ render(<MotorEstudos anoPerfil={9} aluno="teste" rotulo={String} grade={[]} inicial={{termo:'fotossintese'}}/>);
+ await screen.findByText(/Nenhuma leitura encontrada/);
+ expect(fetchMock).toHaveBeenCalledTimes(1);
+ fireEvent.click(screen.getByText('Fotossíntese'));
+ fireEvent.click(screen.getByRole('button',{name:'Da água'}));
+ expect(screen.getByText(/Revise sua escolha/)).toBeTruthy();
+ fireEvent.click(screen.getByRole('button',{name:'Do gás carbônico'}));
+ expect(screen.getByText(/Acertou!/)).toBeTruthy();
+ expect(screen.queryByText(/Ainda não há material/)).toBeNull();
+ }finally{vi.unstubAllGlobals()}
+});
