@@ -1,5 +1,5 @@
 import { normalizar } from "./motorLocal.js";
-import { useMemo, useState } from "react";
+import { useMemo, useRef, useState } from "react";
 import { supabase } from "../../lib/supabase.js";
 import { useSupabaseQuery } from "../../hooks/useSupabaseQuery.js";
 const dia = new Intl.DateTimeFormat("sv-SE", { timeZone: "America/Sao_Paulo" });
@@ -30,10 +30,12 @@ function Nota({ id }) {
         e.preventDefault();
         const nota = e.currentTarget.elements.nota.value;
         set("Salvando…");
-        const { error } = await supabase
-          .from("gea_pessoal")
-          .upsert({ chave: r.data.chave, valor: { nota } });
-        set(error ? "Falha ao salvar." : "Anotação salva.");
+        try {
+          const { error } = await supabase
+            .from("gea_pessoal")
+            .upsert({ chave: r.data.chave, valor: { nota } });
+          set(error ? "Falha ao salvar." : "Anotação salva.");
+        } catch { set("Falha ao salvar."); }
       }}
     >
       <label>
@@ -45,13 +47,17 @@ function Nota({ id }) {
     </form>
   );
 }
-function Rever({ q, buscar }) {
+function Rever({ q, buscar, atualizar }) {
   const [nota, abrir] = useState(false);
   const [resp, set] = useState(""),
     [aviso, msg] = useState("");
+  const trava = useRef(false);
   async function tentar(x) {
+    if (trava.current) return;
+    trava.current = true;
     set(x);
     msg("Salvando…");
+    try {
     const { error } = await supabase
       .from("estudos_resultados")
       .insert({
@@ -68,6 +74,8 @@ function Rever({ q, buscar }) {
         ? "Não foi possível registrar a tentativa."
         : "Tentativa registrada.",
     );
+    } catch { msg("Não foi possível registrar a tentativa."); }
+    finally { trava.current = false; }
   }
   return (
     <article className="card">
@@ -106,8 +114,10 @@ function Rever({ q, buscar }) {
             {q.item.motivo} {aviso}
           </p>
         )}
+        {resp && aviso === "Não foi possível registrar a tentativa." && <button onClick={()=>tentar(resp)}>Tentar salvar novamente</button>}
+        {resp && aviso === "Tentativa registrada." && <button onClick={()=>{set("");msg("");atualizar();}}>Atualizar progresso</button>}
       </details>
-      <button onClick={() => buscar({ termo: q.assunto, etapa: "Assistir" })}>
+      <button onClick={() => buscar({ termo: q.assunto, disciplina:q.disciplina, ano:q.ano, etapa: "Assistir" })}>
         Revisar com vídeo
       </button>
     </article>
@@ -173,6 +183,7 @@ export default function Erros({ aluno, buscar }) {
     [de, inicio] = useState(""),
     [ate, fim] = useState(""),
     [estado, status] = useState("");
+  const [versao, atualizar] = useState(0);
   const r = useSupabaseQuery(
     () =>
       supabase
@@ -181,13 +192,14 @@ export default function Erros({ aluno, buscar }) {
         .eq("aluno", aluno)
         .order("criado", { ascending: false })
         .limit(300),
-    [aluno],
+    [aluno,versao],
   );
   const erros = useMemo(() => agrupar(r.data || []), [r.data]);
   if (r.error || r.loading)
     return (
       <p>
         {r.loading ? "Carregando…" : "Não foi possível consultar o histórico."}
+        {r.error && <button onClick={()=>atualizar(v=>v+1)}>Tentar novamente</button>}
       </p>
     );
   const filtrados = erros.filter(
@@ -239,7 +251,7 @@ export default function Erros({ aluno, buscar }) {
       </label>
       {!filtrados.length && <p>Nenhum erro encontrado nesses filtros.</p>}
       {filtrados.map((q) => (
-        <Rever key={q.key} q={q} buscar={buscar} />
+        <Rever key={q.key} q={q} buscar={buscar} atualizar={()=>atualizar(v=>v+1)} />
       ))}
     </div>
   );

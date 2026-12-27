@@ -5,7 +5,7 @@ import Fracoes from '../components/estudos/Fracoes.jsx';
 import Movimento from '../components/estudos/Movimento.jsx';
 import { supabase } from '../lib/supabase.js';
 
-vi.mock('../lib/supabase.js', () => ({ supabase: { rpc: vi.fn(), from: vi.fn() } }));
+vi.mock('../lib/supabase.js', () => ({ supabase: { rpc: vi.fn(), from: vi.fn(), auth: { getSession: async()=>({data:{session:null}}) } } }));
 afterEach(() => { cleanup(); vi.resetAllMocks(); });
 
 describe('estudo individual', () => {
@@ -39,13 +39,13 @@ describe('estudo individual', () => {
     fireEvent.change(screen.getByLabelText('Ano para consulta'),{target:{value:'6'}});
     fireEvent.change(screen.getByLabelText('Disciplina'),{target:{value:'Português'}});
     fireEvent.change(screen.getByLabelText('Etapa'),{target:{value:'Revisar'}});
-    fireEvent.change(screen.getByRole('searchbox'),{target:{value:'Sujeito e predicado'}});
+    fireEvent.change(screen.getByRole('searchbox'),{target:{value:'Análise da oração reduzida de particípio'}});
     await waitFor(() => expect(supabase.rpc).toHaveBeenCalledWith('estudos_buscar_acervo', {
-      p_ano:6,p_disciplina:'Português',p_etapa:'Revisar',p_termo:'Sujeito e predicado',p_pagina:0,
+      p_ano:6,p_disciplina:'Português',p_etapa:'Revisar',p_termo:'Análise da oração reduzida de particípio',p_pagina:0,
     }));
     expect(await screen.findByText(/Ainda não há material/)).toBeTruthy();
-    fireEvent.click(screen.getByRole('button',{name:/Salvar “Sujeito e predicado”/}));
-    expect(insert).toHaveBeenCalledWith({ano:6, disciplina:'Português', assunto:'Sujeito e predicado', estado:'salvo'});
+    fireEvent.click(screen.getByRole('button',{name:/Salvar “Análise da oração reduzida de particípio”/}));
+    expect(insert).toHaveBeenCalledWith({ano:6, disciplina:'Português', assunto:'Análise da oração reduzida de particípio', estado:'salvo'});
     expect(await screen.findByText('Assunto salvo em Meu espaço de estudo.')).toBeTruthy();
   });
 });
@@ -60,11 +60,36 @@ it('mantém a trilha de probabilidade mesmo com falha no acervo remoto',async()=
   expect(await screen.findByText(/Não foi possível pesquisar/)).toBeTruthy();
   expect(screen.getByText(/espaço amostral/)).toBeTruthy();
   fireEvent.change(screen.getByLabelText('Etapa'),{target:{value:'Assistir'}});
-  expect(screen.getByRole('link',{name:/Ferretto/}).href).toContain('9emc1fuNePk');
+  expect(screen.getByText(/Escolha uma videoaula nos resultados/)).toBeTruthy();
   fireEvent.change(screen.getByLabelText('Etapa'),{target:{value:'Testar'}});
   expect(screen.getByText('Iniciar simulado')).toBeTruthy();
-  expect(screen.queryByText(/Ferretto/)).toBeNull();
+  expect(screen.queryByText(/Escolha uma videoaula nos resultados/)).toBeNull();
   fireEvent.change(screen.getByRole('searchbox'),{target:{value:'trigonometria'}});
   expect(screen.getByRole('heading',{name:'Trigonometria'})).toBeTruthy();
   expect(screen.queryByRole('heading',{name:'Probabilidade'})).toBeNull();
+});
+
+it('não consulta videoaulas ao digitar de novo e evita registrar identificadores óbvios', async () => {
+  const chain={select:()=>chain,eq:()=>chain,order:()=>chain,limit:async()=>({data:[]}),range:async()=>({data:[]})};
+  supabase.from.mockReturnValue(chain);
+  supabase.rpc.mockResolvedValue({data:[]});
+  const sessao=vi.spyOn(supabase.auth,'getSession').mockResolvedValue({data:{session:null}});
+  const registrarBusca=vi.fn();
+  render(<MotorEstudos aluno="teste" anoPerfil={11} rotulo={()=>'2ª série'} grade={[{ano:11,disciplina:'Matemática'}]} registrarBusca={registrarBusca}/>);
+  const campo=screen.getByRole('searchbox');
+  fireEvent.change(campo,{target:{value:'probabilidade'}});
+  expect(sessao).not.toHaveBeenCalled();
+  fireEvent.click(screen.getByRole('button',{name:'Pesquisar materiais'}));
+  await waitFor(()=>expect(sessao).toHaveBeenCalledTimes(1));
+  fireEvent.change(campo,{target:{value:'trigonometria'}});
+  fireEvent.change(campo,{target:{value:'probabilidade'}});
+  expect(sessao).toHaveBeenCalledTimes(1);
+  const sensivel='123.456.789-00';
+  fireEvent.change(campo,{target:{value:sensivel}});
+  expect(screen.getByText(/Remova dados pessoais/)).toBeTruthy();
+  expect(screen.getByRole('button',{name:'Pesquisar materiais'}).disabled).toBe(true);
+  await waitFor(()=>expect(supabase.rpc).toHaveBeenCalledWith('estudos_buscar_acervo',expect.objectContaining({p_termo:''})));
+  expect(supabase.rpc.mock.calls.some(([,args])=>args.p_termo===sensivel)).toBe(false);
+  expect(registrarBusca.mock.calls).toEqual([['probabilidade']]);
+  sessao.mockRestore();
 });

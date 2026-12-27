@@ -24,7 +24,7 @@ it.each(aulas)('abre as cinco etapas e verifica as alternativas de $titulo',aula
   expect(screen.getByText(aula.conceito)).toBeTruthy();
   for(const etapa of etapas.slice(1)){
     fireEvent.click(screen.getByText(etapa));
-    if(etapa==='Assistir') expect(screen.getByRole('link').href).toContain(aula.video);
+    if(etapa==='Assistir') expect(screen.getByText(/Escolha uma videoaula nos resultados/)).toBeTruthy();
     if(etapa==='Revisar') expect(screen.getByText(aula.cartoes[0][0])).toBeTruthy();
     if(etapa==='Praticar') fireEvent.click(screen.getByText('Começar prática'));
     if(etapa==='Testar') fireEvent.click(screen.getByText('Iniciar simulado'));

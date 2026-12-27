@@ -15,8 +15,8 @@ const ITENS = [
 export default function Sidebar() {
   return (
     <aside className="app-sidebar" aria-label="Navegação principal">
-      <Link to="/" className="sidebar-brand" aria-label="Página inicial da Chapa Connecta">
-        <LogoConecta className="sidebar-logo" tamanho="68px" /><span className="marca-texto">Conecta<small>GEA</small></span>
+      <Link to="/" className="sidebar-brand">
+        <LogoConecta className="sidebar-logo" tamanho="68px" alt="" /><span className="marca-texto">Conecta <small>GEA</small></span>
       </Link>
       <nav>
         <ul className="sidebar-list">

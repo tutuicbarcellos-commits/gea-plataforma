@@ -191,7 +191,7 @@ function Atividade({ aula, teste, ano }) {
       )}
     </div>
   );
-  const [quantidade, quantificar] = useState(3);
+  const [quantidade, quantificar] = useState(aula.questoes ? Math.min(aula.questoes.length, 3) : 3);
   const [nivel, graduar] = useState(ano >= 10 ? 1 : 0);
   const [minutos, ajustar] = useState(0);
   const [prazo, marcar] = useState(0);
@@ -268,13 +268,14 @@ function Atividade({ aula, teste, ano }) {
     return (
       <div className="ce-form">
         {ajuste}
+        <small>Atividades autorais de prática. Para questões oficiais, acesse o banco de provas.</small>
         <label>
           Questões
           <select
             value={quantidade}
             onChange={(e) => quantificar(Number(e.target.value))}
           >
-            {(aula.questoes ? [1, 2, 3] : [1, 3, 5, 10]).map((n) => (
+            {(aula.questoes ? Array.from({length: Math.min(aula.questoes.length, 10)}, (_, i) => i + 1) : [1, 3, 5, 10]).map((n) => (
               <option key={n}>{n}</option>
             ))}
           </select>
@@ -463,14 +464,16 @@ export default function Trilha({
   trocar,
   ano,
   materiaAgenda,
+  disciplinaRegistro,
   anoPerfil,
+  buscarVideos,
 }) {
   const [indice, selecionar] = useState(0);
   useEffect(() => selecionar(0), [etapa]);
   const atual = etapa || etapas[indice];
   return (
     <article className="trilha-local">
-      <small>{aula.disciplina} · Material da Central</small>
+      <small>{aula.disciplina} · Material autoral da Central</small>
       <h3>{aula.titulo}</h3>
       <nav aria-label="Etapas do assunto">
         {etapas.map((nome, i) => (
@@ -516,18 +519,10 @@ export default function Trilha({
         </p>
       )}
       {atual === "Assistir" && (
-        <p>Abra a aula no YouTube e depois volte para praticar.</p>
-      )}
-      {["Assistir", "Aprender"].includes(atual) && aula.video && (
-        <p>
-          <a
-            href={"https://www.youtube.com/watch?v=" + aula.video}
-            target="_blank"
-            rel="noopener noreferrer"
-          >
-            ▶ {aula.nome}
-          </a>
-        </p>
+        <>
+          <p>Escolha uma videoaula nos resultados de pesquisa e retorne para praticar.</p>
+          {buscarVideos && <button onClick={buscarVideos}>Pesquisar videoaulas deste assunto</button>}
+        </>
       )}
       {atual === "Revisar" && (
         <>
@@ -545,7 +540,7 @@ export default function Trilha({
       {["Praticar", "Testar"].includes(atual) && (
         <Atividade
           key={atual}
-          aula={aula}
+          aula={{...aula, disciplina: disciplinaRegistro || aula.disciplina}}
           ano={ano}
           teste={atual === "Testar"}
         />

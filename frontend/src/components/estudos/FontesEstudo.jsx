@@ -1,17 +1,20 @@
-const materiais = [
-  { termos: ['probabilidade', 'probabilidades', 'chance'], titulo: 'Introdução à probabilidade teórica', fonte: 'Khan Academy', url: 'https://pt.khanacademy.org/math/pt-9-ano/probabilidade-e-estistica-9ano/pt-probabilidade-bsica-3/v/basic-probability' },
-  { termos: ['bioma', 'biomas', 'vegetacao'], titulo: 'IBGE Explica: Biomas', fonte: 'IBGE', url: 'https://youtu.be/uHYgh89B67w' },
-  { termos: ['tectonica', 'tectonicas', 'terremoto'], titulo: 'Placas tectônicas', fonte: 'Khan Academy', url: 'https://pt.khanacademy.org/science/7-ano/a-terra-dinamica/movimentos-da-terra-placas-tectonicas/v/placas-tectonicas' },
-  { termos: ['clima', 'relevo'], titulo: 'Relevo e clima do Brasil', fonte: 'IBGE Educa', url: 'https://educa.ibge.gov.br/jovens/conheca-o-brasil/territorio/19634-relevo-e-clima.html' },
+import { useMemo } from "react";
+const portais = [
+  {nome:"Portal da OBMEP",url:"https://portaldaobmep.impa.br/",disciplinas:["Matemática"],descricao:"Aulas de matemática do IMPA."},
+  {nome:"Khan Academy Brasil",url:"https://pt.khanacademy.org/brasil",disciplinas:["Matemática","Português","Ciências da Natureza","Física","Química","Biologia","Produção Textual"],descricao:"Cursos e atividades de aprendizagem."},
+  {nome:"IBGE Educa",url:"https://educa.ibge.gov.br/",disciplinas:["Geografia","História","Sociologia","Ciências da Natureza"],descricao:"Informações educacionais sobre o Brasil."},
+  {nome:"Portal do Professor • MEC",url:"https://portaldoprofessor.mec.gov.br/recursos.html",disciplinas:[],descricao:"Recursos educacionais pesquisáveis."},
+  {nome:"Toda Matéria",url:"https://www.todamateria.com.br/materias/",disciplinas:[],descricao:"Índice de matérias do ensino fundamental e médio."}
 ];
-
-export default function FontesEstudo({ termo, disciplina, serie }) {
-  const palavras = termo.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().split(/\W+/);
-  const encontrados = materiais.filter(item => item.termos.some(t => palavras.includes(t)));
-  const pesquisa = [termo, disciplina, serie, 'videoaula em português'].filter(Boolean).join(' ');
-  return <section aria-label="Fontes de estudo">
-    {encontrados.length > 0 && <><h3>Para estudar agora</h3><ul>{encontrados.map(item =>
-      <li key={item.url}><a href={item.url} target="_blank" rel="noopener noreferrer">{item.titulo}</a> · {item.fonte}</li>)}</ul></>}
-    <a href={'https://www.youtube.com/results?search_query=' + encodeURIComponent(pesquisa)} target="_blank" rel="noopener noreferrer">Buscar videoaulas sobre “{termo}” no YouTube</a>
-  </section>;
+export const provasOficiais = [
+  {nome:"INEP • Provas e gabaritos do ENEM",url:"https://www.gov.br/inep/pt-br/areas-de-atuacao/avaliacao-e-exames-educacionais/enem/provas-e-gabaritos/"},
+  {nome:"UFRGS • COPERSE",url:"https://www.ufrgs.br/coperse/"},
+];
+export default function FontesEstudo({ termo="", disciplina="", serie }) {
+  const encontrados = useMemo(()=>portais.filter(p=>!disciplina||!p.disciplinas.length||p.disciplinas.includes(disciplina)),[disciplina]);
+  if (/@|https?:|\d{7}/i.test(termo)) return null;
+  return <details aria-label="Portais de estudo"><summary>Outras fontes de estudo</summary>
+    <p>Consulte estes portais para encontrar leituras e exercícios adicionais. Os links abrem os índices oficiais ou educacionais; não são resultados específicos verificados para este assunto.</p>
+    <ul>{encontrados.map(item=><li key={item.url}><a href={item.url} target="_blank" rel="noopener noreferrer">{item.nome}</a> · {item.descricao}</li>)}</ul>
+  </details>
 }

@@ -5,6 +5,7 @@ import { useSupabaseQuery } from '../hooks/useSupabaseQuery.js';
 import { usePageMeta } from '../hooks/usePageMeta.js';
 import EmptyState from '../components/EmptyState.jsx';
 import { SkeletonLines } from '../components/Skeleton.jsx';
+import { consultaSegura, contemDadoPessoal } from '../components/estudos/consultaSegura.js';
 
 const formatarData = (valor) =>
   new Date(valor).toLocaleDateString('pt-BR', { day: '2-digit', month: 'short', year: 'numeric' });
@@ -14,7 +15,7 @@ export default function SearchPage() {
   const [params, setParams] = useSearchParams();
   // Remove caracteres de padrao do LIKE para que a busca seja literal
   const termo = (params.get('q') ?? '').trim().slice(0, 80).replace(/[%_*,()]/g, '');
-  const valido = termo.length >= 2;
+  const valido = consultaSegura(termo);
 
   const noticias = useSupabaseQuery(
     () => valido
@@ -38,17 +39,23 @@ export default function SearchPage() {
       <form className="mobile-search-form" role="search" onSubmit={(evento) => {
         evento.preventDefault();
         const q = new FormData(evento.currentTarget).get('q').trim();
+        if (!consultaSegura(q)) {
+          const campo=evento.currentTarget.elements.namedItem('q');
+          campo.setCustomValidity('Digite somente o assunto, sem dados pessoais ou links.');
+          campo.reportValidity();
+          return;
+        }
         setParams({ q });
       }}>
         <div className="field">
           <label htmlFor="termo-busca">Buscar conteúdos, notícias e eventos</label>
           <input key={params.toString()} id="termo-busca" name="q" type="search" minLength={2} maxLength={80}
-            defaultValue={params.get('q') ?? ''} required />
+            defaultValue={params.get('q') ?? ''} onChange={e=>e.target.setCustomValidity('')} required />
         </div>
         <button type="submit" className="button button-primary">Buscar</button>
       </form>
       <p className="muted">
-        {valido ? `Resultados para "${termo}"` : 'Digite pelo menos duas letras na barra de busca.'}
+        {valido ? `Resultados para "${termo}"` : contemDadoPessoal(termo) ? 'Remova dados pessoais ou links da busca.' : 'Digite pelo menos duas letras na barra de busca.'}
       </p>
 
       {valido && <Link className="button" to={"/estudos?abrir=acervo&termo="+encodeURIComponent(termo)}>Estudar “{termo}” na Central</Link>}

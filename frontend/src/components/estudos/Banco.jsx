@@ -1,6 +1,7 @@
 import { useRef, useState } from "react";
 import { supabase } from "../../lib/supabase.js";
 import { useSupabaseQuery } from "../../hooks/useSupabaseQuery.js";
+import { provasOficiais } from "./FontesEstudo.jsx";
 import { normalizar } from "./motorLocal.js";
 
 function Questao({ item }) {
@@ -127,7 +128,7 @@ function Lote({ ano, disciplina, termo }) {
   );
   if (loading) return <p>Consultando questões…</p>;
   if (error)
-    return <p>Banco de questões indisponível. Confira a migração 0015.</p>;
+    return <p>Não foi possível consultar o banco de questões agora. Use as fontes oficiais abaixo.</p>;
   return (
     <>
       {!data.length && <p>Nenhuma questão importada para estes filtros.</p>}
@@ -150,12 +151,14 @@ export default function Banco({ ano, disciplina, termo = "" }) {
           ? "Ocultar questões de provas"
           : "Praticar com questões de provas"}
       </button>
-      {aberto && (
+      {aberto && (<>
+        <small>Questões oficiais só são exibidas após importação e conferência da fonte, do gabarito e da permissão de uso.</small>
         <Lote
           key={JSON.stringify([ano, disciplina, termo])}
           {...{ ano, disciplina, termo }}
         />
-      )}
+        <ul>{provasOficiais.map(p=><li key={p.url}><a href={p.url} target="_blank" rel="noopener noreferrer">{p.nome}</a></li>)}</ul>
+      </>)}
     </section>
   );
 }

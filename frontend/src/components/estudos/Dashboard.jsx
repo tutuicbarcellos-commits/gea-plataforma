@@ -29,7 +29,8 @@ import "../../styles/inicio-painel.css";
 import "../../styles/navegacao-conecta.css";
 import "./Central.css";
 import Livros from "./Livros.jsx";
-import Amostra from "./Amostra.jsx";
+import { consultaSegura } from "./consultaSegura.js";
+const Amostra = lazy(() => import("./Amostra.jsx"));
 
 const Motor = lazy(() => import("./MotorEstudos.jsx"));
 const materias = Object.entries({
@@ -170,7 +171,7 @@ export default function Dashboard({
     abrir(id);
   }
   function buscar(novos = {}) {
-    if (novos.termo)
+    if (consultaSegura(novos.termo))
       memorizar((lista) =>
         [novos.termo, ...lista.filter((t) => t !== novos.termo)].slice(0, 6),
       );
@@ -245,7 +246,7 @@ export default function Dashboard({
             inicial={filtros}
             historico={historico}
             registrarBusca={(texto) =>
-              memorizar((lista) =>
+              consultaSegura(texto) && memorizar((lista) =>
                 [texto, ...lista.filter((t) => t !== texto)].slice(0, 6),
               )
             }
@@ -390,7 +391,7 @@ export default function Dashboard({
         </p>
       )}
       {!modal && aviso && <p role="status">{aviso}</p>}
-      {demonstracao && modal && modal !== "foco" ? <Janela titulo={titulos[modal] || "Explorar"} fechar={()=>abrir("")}><Amostra modal={modal} filtros={filtros} ano={ano} /></Janela> : modal && (
+      {demonstracao && modal && modal !== "foco" ? <Janela titulo={titulos[modal] || "Explorar"} fechar={()=>abrir("")}><Suspense fallback={<p role="status">Carregando…</p>}><Amostra key={modal} modal={modal} filtros={filtros} ano={ano} grade={grade} /></Suspense></Janela> : modal && (
         <Janela
           key={modal}
           titulo={titulos[modal]}

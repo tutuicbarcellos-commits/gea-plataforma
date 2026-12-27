@@ -2,8 +2,9 @@ import Banco from "./Banco.jsx";
 import Pesquisa from "./Pesquisa.jsx";
 import FontesEstudo from "./FontesEstudo.jsx";
 import Trilha from "./Trilha.jsx";
-import { aulas } from "./aulas.js";
-import { buscarAula, compativel, intencao } from "./motorLocal.js";
+import { buscarAulaCatalogo, buscarCatalogo } from "./catalogo.js";
+import { consultaSegura, contemDadoPessoal } from "./consultaSegura.js";
+import { compativel, intencao } from "./motorLocal.js";
 import { useEffect, useRef, useState } from "react";
 import { BookOpen, ExternalLink, Search } from "lucide-react";
 import { supabase } from "../../lib/supabase.js";
@@ -33,9 +34,9 @@ export default function MotorEstudos({
   );
   const [termo, setTermo] = useState(inicial.termo || "");
   const [externa, confirmar] = useState(
-    inicial.externa ? inicial.termo || "" : "",
+    consultaSegura(inicial.termo || "") ? inicial.termo.trim() : "",
   );
-  const [consulta, setConsulta] = useState(inicial.termo || "");
+  const [consulta, setConsulta] = useState(consultaSegura(inicial.termo || "") ? inicial.termo.trim() : "");
   const [pagina, setPagina] = useState(0);
   const [versao, setVersao] = useState(0);
   const [recarregar, setRecarregar] = useState(0);
@@ -67,21 +68,21 @@ export default function MotorEstudos({
 
   useEffect(() => {
     const timer = setTimeout(() => {
-      setConsulta(termo.trim());
+      setConsulta(consultaSegura(termo) ? termo.trim() : "");
       setPagina(0);
     }, 250);
     return () => clearTimeout(timer);
   }, [termo]);
 
-  const aula = buscarAula(termo, disciplina);
+  const temaValido = consultaSegura(termo);
+  const correspondencias = temaValido ? buscarCatalogo(termo, disciplina, ano, grade) : [];
+  const aula = temaValido ? buscarAulaCatalogo(termo, disciplina, ano, grade) : null;
   const materiaDaSerie =
     aula &&
     grade.find(
       (i) => i.ano === (ano || anoPerfil) && compativel(aula, i.disciplina),
     )?.disciplina;
-  const opcoes = aulas.filter(
-    (item) => !disciplina || compativel(item, disciplina),
-  );
+  const opcoes = buscarCatalogo("", disciplina, ano, grade);
   const assunto = consulta;
   function trocarEtapa(nome) {
     setEtapa(nome);
@@ -111,12 +112,13 @@ export default function MotorEstudos({
     },
     [ano, disciplina, etapa, assunto, pagina, recarregar],
   );
-  const buscando = resultados.loading || termo.trim() !== consulta;
+  const buscando = resultados.loading || (temaValido ? termo.trim() : "") !== consulta;
 
   function pesquisar(item) {
     setAno(item.ano);
     setDisciplina(item.disciplina);
     setTermo(item.assunto);
+    confirmar(consultaSegura(item.assunto) ? item.assunto.trim() : "");
     setEtapa("");
     setPagina(0);
     setAberto(null);
@@ -124,6 +126,7 @@ export default function MotorEstudos({
   }
 
   async function registrar(estado, assunto, materia, anoRegistro = anoAssunto) {
+    if (!consultaSegura(assunto)) return;
     setOcupado(true);
     setAviso("");
     try {
@@ -162,6 +165,7 @@ export default function MotorEstudos({
         <form
           onSubmit={(e) => {
             e.preventDefault();
+            if (!temaValido) return;
             if (!etapa) trocarEtapa(intencao(termo));
             confirmar(termo.trim());
             registrarBusca?.(termo.trim());
@@ -181,19 +185,20 @@ export default function MotorEstudos({
               value={termo}
               onChange={(e) => {
                 setTermo(e.target.value);
+                confirmar("");
                 setAberto(null);
               }}
             />
           </label>
-          <button disabled={termo.trim().length < 2}>
+          <button disabled={!temaValido}>
             Pesquisar materiais
           </button>
           <small> Pesquise por assunto ou escreva sua dúvida.</small>
         </form>
-        {historico.length > 0 && (
+        {historico.some(consultaSegura) && (
           <div className="est-acoes">
             <span>Buscas recentes</span>
-            {historico.map((t) => (
+            {historico.filter(consultaSegura).map((t) => (
               <button
                 key={t}
                 onClick={() => {
@@ -261,40 +266,17 @@ export default function MotorEstudos({
         </div>
       </section>
       <small>
-        Ao pesquisar, o assunto é consultado no YouTube e na Wikipédia. Não
-        inclua dados pessoais.
+        Ao confirmar a pesquisa, a Central consulta videoaulas do YouTube. Escreva somente o assunto escolar.
       </small>
+      {contemDadoPessoal(termo) && <p role="alert">Remova dados pessoais ou links da busca e tente novamente.</p>}
       <div id="est-resultados" tabIndex={-1}>
-        <Banco
-          ano={ano || anoPerfil}
-          disciplina={disciplina}
-          termo={consulta}
-        />
-        {externa.length >= 2 &&
-          externa === termo.trim() &&
-          !/@|https?:|\d{7}/i.test(externa) && (
-            <Pesquisa
-              key={externa + anoPerfil + disciplina}
-              termo={externa}
-              ano={anoPerfil}
-              materias={grade
-                .filter((x) => x.ano === anoPerfil)
-                .map((x) => x.disciplina)}
-              sugerida={
-                grade.find(
-                  (x) =>
-                    x.ano === anoPerfil &&
-                    (x.disciplina === disciplina ||
-                      x.disciplina === materiaDaSerie),
-                )?.disciplina
-              }
-            />
-          )}
+        {(correspondencias.length > 1 || (!aula && correspondencias.length > 0)) && <div className="est-acoes" aria-label="Temas relacionados">{correspondencias.filter(item=>item!==aula).slice(0,5).map(item=><button key={item.titulo} onClick={()=>{setTermo(item.titulo);confirmar(item.titulo);setConsulta(item.titulo);setPagina(0);}}>{item.titulo}</button>)}</div>}
         {aula ? (
           <Trilha
             key={aula.titulo + ano}
             aula={aula}
             ano={ano || anoPerfil}
+            disciplinaRegistro={materiaDaSerie}
             materiaAgenda={
               grade.find(
                 (i) => i.ano === anoPerfil && compativel(aula, i.disciplina),
@@ -304,6 +286,7 @@ export default function MotorEstudos({
             etapa={etapa}
             etapas={etapas}
             trocar={trocarEtapa}
+            buscarVideos={externa !== termo.trim() ? () => { setTermo(aula.titulo); setConsulta(aula.titulo); confirmar(aula.titulo); registrarBusca?.(aula.titulo); setPagina(0); } : undefined}
           />
         ) : (
           opcoes.length > 0 && (
@@ -335,6 +318,33 @@ export default function MotorEstudos({
             </details>
           )
         )}
+        <Banco
+          ano={ano || anoPerfil}
+          disciplina={disciplina}
+          termo={consulta}
+        />
+        {externa.length >= 2 &&
+          externa === termo.trim() &&
+          consultaSegura(externa) && (
+            <Pesquisa
+              key={externa + ano + disciplina}
+              termo={externa}
+              ano={ano}
+              anoPerfil={anoPerfil}
+              disciplina={disciplina}
+              materias={grade
+                .filter((x) => x.ano === anoPerfil)
+                .map((x) => x.disciplina)}
+              sugerida={
+                grade.find(
+                  (x) =>
+                    x.ano === anoPerfil &&
+                    (x.disciplina === disciplina ||
+                      x.disciplina === materiaDaSerie),
+                )?.disciplina
+              }
+            />
+          )}
       </div>
       <div className="est-colunas">
         <section className="card est-acervo" aria-labelledby="extras">
@@ -382,10 +392,7 @@ export default function MotorEstudos({
           ) : (
             <>
               {!aula && !resultados.data?.length && (
-                <p>
-                  Ainda não há material para essa seleção. Você pode iniciar uma
-                  sessão individual.
-                </p>
+                <p>Ainda não há material interno para essa seleção. Consulte as videoaulas e os portais educacionais, ou ajuste os filtros.</p>
               )}
               <ul className="est-lista">
                 {resultados.data?.slice(0, tamanhoPagina).map((item) => (
@@ -475,12 +482,12 @@ export default function MotorEstudos({
               </div>
             </>
           )}
-          {termo.trim().length >= 2 && (
+          {temaValido && (
             <>
-              {(!etapa || etapa === "Assistir") && (
+              {temaValido && (
                 <FontesEstudo
                   termo={aula?.titulo || termo.trim()}
-                  disciplina={disciplina}
+                  disciplina={disciplina || aula?.disciplina}
                   serie={ano ? rotulo(ano) : null}
                 />
               )}
@@ -511,6 +518,7 @@ export default function MotorEstudos({
               )}
             </>
           )}
+          {(ano || disciplina || etapa || termo) ? <button type="button" onClick={()=>{setAno(0);setDisciplina("");setEtapa("");setTermo("");setConsulta("");confirmar("");setPagina(0);setAberto(null);campo.current?.focus();}}>Limpar busca e filtros</button> : null}
           <p role="status">{aviso}</p>
         </section>
         <Diario

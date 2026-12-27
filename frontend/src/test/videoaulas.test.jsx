@@ -37,6 +37,8 @@ it('ordena pelas visualizações e só incorpora o player ao clicar, permitindo 
   expect(api.mock.calls[0][0].headers.Authorization).toBe('Bearer teste');
   expect(JSON.parse(api.mock.calls[0][0].body)).toEqual({ q: 'Frações', ano: 6 });
   const primeiro = () => within(screen.getAllByRole('article')[0]);
+  expect(primeiro().getByText('Mais popular')).toBeTruthy();
+  fireEvent.change(screen.getByLabelText('Ordenar'), { target: { value: 'Recomendadas' } });
   expect(primeiro().getByText('Aula inicial')).toBeTruthy();
   fireEvent.change(screen.getByLabelText('Ordenar'), { target: { value: 'Mais vistas' } });
   expect(primeiro().getByText('Mais popular')).toBeTruthy();
@@ -63,4 +65,12 @@ it('distingue indisponibilidade da fonte, busca vazia e falha ao salvar', async 
   fireEvent.click(screen.getByText('Consultar novamente'));
   fireEvent.click(await screen.findByText('Favoritar'));
   expect(await screen.findByText('Falha ao salvar.')).toBeTruthy();
+});
+
+it('bloqueia consulta com dado pessoal antes de chamar o serviço', () => {
+  const api=vi.fn(); vi.stubGlobal('fetch',api);
+  render(<Pesquisa termo="aluno@example.test" ano={6} materias={['Matemática']} />);
+  expect(screen.getByRole('alert').textContent).toContain('somente o assunto escolar');
+  expect(api).not.toHaveBeenCalled();
+  expect(screen.queryByRole('link')).toBeNull();
 });
