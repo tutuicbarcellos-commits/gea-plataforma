@@ -11,7 +11,7 @@ import {
   BookOpen,
   CalendarDays,
   ChevronRight,
-  GraduationCap,
+  GraduationCap, Layers, ChartColumn, Route, FileText, ClipboardCheck, CalendarCheck, GalleryVerticalEnd,
   Play,
   RotateCcw,
   Search,
@@ -22,7 +22,13 @@ import { useSupabaseQuery } from "../../hooks/useSupabaseQuery.js";
 import { supabase } from "../../lib/supabase.js";
 import { Agenda, Foco, Janela } from "./Ferramentas.jsx";
 import "../../styles/dashboard-estudos.css";
+import {MemoryRouter} from "react-router-dom";
+import Sidebar from "../Sidebar.jsx";
+import AtividadeEstudo from "../AtividadeEstudo.jsx";
+import "../../styles/inicio-painel.css";
+import "../../styles/navegacao-conecta.css";
 import "./Central.css";
+import Livros from "./Livros.jsx";
 import Amostra from "./Amostra.jsx";
 
 const Motor = lazy(() => import("./MotorEstudos.jsx"));
@@ -81,14 +87,6 @@ function Arte({ nome, classe = "" }) {
     />
   );
 }
-function Barra({ valor, rotulo }) {
-  return (
-    <div className="ce-barra">
-      <progress max="100" value={valor} aria-label={rotulo} />
-      <span>{valor}%</span>
-    </div>
-  );
-}
 
 export default function Dashboard({
   aluno,
@@ -123,6 +121,7 @@ export default function Dashboard({
     etapa: params.get("etapa") === "Revisar" ? "Revisar" : "",
     disciplina: params.get("disciplina") || "",
     termo: params.get("termo") || "",
+    externa: !!params.get("termo"),
   }));
   const [versao, atualizar] = useState(0);
   const [aviso, informar] = useState("");
@@ -163,7 +162,7 @@ export default function Dashboard({
   const progresso = metas.length
     ? Math.round((100 * metas.filter((i) => i.concluido).length) / metas.length)
     : 0;
-  const pesquisa = useRef(null);
+  const [todas, expandir] = useState(false);
   const gradeRef = useRef(null);
   const atualiza = () => atualizar((v) => v + 1);
   function janela(id) {
@@ -256,85 +255,62 @@ export default function Dashboard({
     );
   return (
     <div className="ce-dashboard">
-      <header className="cx-top">
-        <Arte nome="aberto"/><h1>Conecta <span>Estudos</span></h1>
-        <button onClick={editar} aria-label={"Alterar ano escolar: " + rotulo(ano)}><GraduationCap size={19}/>{ano<10 ? ano+"º ano" : ano-9+"ª série EM"}</button>
-        <button aria-label="Abrir lembretes de estudo" onClick={()=>janela("avisos")}><Bell size={19}/></button>
-      </header>
-      <section className="cx-sky">
-        <div className="cx-orbit" aria-hidden="true"><Arte nome="foguete"/><i>✦</i><i>✦</i><i>✦</i></div>
-        <h2>Olá, {nome?.trim().split(/\s+/)[0] || "estudante"}!</h2>
-        <p>O que vamos <em>estudar hoje?</em></p>
-        <form role="search" onSubmit={e=>{e.preventDefault();buscar({termo:termo.trim(),externa:!!termo.trim()})}}>
-          <Search size={22}/><input ref={pesquisa} aria-label="O que você quer aprender hoje?" type="search" maxLength={100} value={termo} onChange={e=>digitar(e.target.value)} placeholder="O que você quer aprender hoje?"/>
-          <button aria-label="Pesquisar no acervo"><span>Pesquisar</span><ArrowRight size={19}/></button>
+      {demonstracao && <header className="topbar cx-bar">
+        <form className="topbar-search" role="search" onSubmit={e=>{e.preventDefault();buscar({termo:termo.trim()})}}>
+          <Search size={19}/><input aria-label="Buscar conteúdos" type="search" maxLength={80} value={termo} onChange={e=>digitar(e.target.value)} placeholder="Buscar conteúdos, exercícios e materiais"/>
         </form>
-        <div className="cx-ideas">{(ano<8?["Frações","Ciclo da água","Verbos"]:["Equação do segundo grau","Fotossíntese","Guerra Fria"]).map(t=><button key={t} onClick={()=>{digitar(t);buscar({termo:t,externa:true})}}>{t}</button>)}</div>
-        <small>{demonstracao?"Explore os exemplos da prévia. Nenhum dado será enviado.":"A busca consulta YouTube e Wikipédia. Evite dados pessoais."}</small>
-      </section>
-      <div className="cx-destaques">
-        <section className="ce-continuar">
-          <h2>
-            <Play size={17} /> Continue estudando
-          </h2>
-          <Arte
-            nome={
-              materias.find(([d]) => d === recente?.disciplina)?.[1] || "dna"
-            }
-          />
-          <div className="ce-recente">
-            <strong>
-              {resumo.loading
-                ? "Carregando…"
-                : resumo.error
-                  ? "Histórico indisponível"
-                  : recente?.assunto || "Sua primeira sessão"}
-            </strong>
-            <small>
-              {recente?.disciplina || "Escolha um assunto para começar."}
-            </small>
-            {recente && (
-              <>
-                <Barra
-                  valor={Math.round(
-                    (100 * dados.assunto_concluidas) /
-                      Math.max(1, dados.assunto_total),
-                  )}
-                  rotulo="Sessões do assunto concluídas"
-                />
-                <small>das sessões concluídas</small>
-              </>
-            )}
-          </div>
-          <button onClick={retomar}>
-            <Play size={15} />
-            {recente ? "Retomar estudo" : "Começar a estudar"}
-          </button>
-        </section>
-        <button className="cx-review" onClick={()=>janela("erros")}><Arte nome="alvo"/><strong>Meus erros</strong><span>Entenda cada resposta e tente de novo.</span><b>Revisar <ArrowRight size={16}/></b></button>
-        <button className="cx-share" onClick={()=>janela("biblioteca")}><Arte nome="pasta"/><strong>Compartilhar resumo</strong><span>Troque materiais com colegas do seu ano.</span><b>Abrir biblioteca <ArrowRight size={16}/></b></button>
+        <button aria-label="Abrir lembretes" onClick={()=>janela("avisos")}><Bell/></button>
+        <a className="topbar-profile" href="/estudos"><span className="topbar-avatar">G</span><span>Gea Conecta</span></a>
+      </header>}
+      <div className="cx-layout">
+        <div className="cx-primary">
+          <section className="cx-banner">
+            <Livros/>
+            <h1><BookOpen/>Central de Estudos</h1>
+            <p>Acesse conteúdos, exercícios e revisões<br/> para aprender, praticar e evoluir.</p>
+            <div>
+              <button onClick={()=>demonstracao?janela("explorar"):buscar()}><Play/>Começar a estudar</button>
+              <button onClick={()=>atalho("disciplinas")}><Layers/>Minhas disciplinas</button>
+            </div>
+          </section>
+          <nav className="cx-six" aria-label="Ferramentas de estudo">
+            {[
+              ["Exercícios",ClipboardCheck,()=>demonstracao?janela("praticar"):buscar({etapa:"Praticar"})],
+              ["Resumos",FileText,()=>janela("biblioteca")],
+              ["Flashcards",GalleryVerticalEnd,()=>janela("cartao")],
+              ["Trilhas",Route,()=>demonstracao?janela("explorar"):buscar({etapa:"Aprender"})],
+              ["Planejamento",CalendarCheck,()=>janela("tarefa")],
+              ["Simulados",ChartColumn,()=>demonstracao?janela("praticar"):buscar({etapa:"Testar"})],
+            ].map(([label,Icon,action])=><button key={label} onClick={action}><Icon/><span>{label}<ChevronRight/></span></button>)}
+          </nav>
+          <section className="inicio-painel cx-subjects" ref={gradeRef} tabIndex={-1}>
+            <header><h2><BookOpen/>Minhas disciplinas</h2>
+              <button onClick={()=>disciplinas.length>10?expandir(!todas):editar()} aria-expanded={disciplinas.length>10?todas:undefined}>{todas?"Mostrar menos":disciplinas.length+" disciplinas"}<ChevronRight size={16}/></button>
+            </header>
+            <div>{disciplinas.slice(0,todas?undefined:10).map(([d,arte])=><button key={d} onClick={()=>buscar({disciplina:d})}><Arte nome={arte}/>{d}</button>)}</div>
+          </section>
+        </div>
+        <aside className="cx-stats">
+          <section className="inicio-painel">
+            <h2><Target/>Meu progresso</h2>
+            <div className="inicio-meta"><strong style={{"--progresso":progresso+"%"}}><span>{progresso}%</span></strong>
+              <div><strong>Metas de estudo</strong><p>{metas.filter(m=>m.concluido).length} de {metas.length} concluídas</p><button className="cx-link" onClick={()=>janela("meta")}>Ver metas</button></div>
+            </div>
+          </section>
+          <AtividadeEstudo aluno={demonstracao?null:aluno} abrirMetas={()=>janela("meta")}/>
+        </aside>
       </div>
-      <h2 className="cx-label">Ferramentas de estudo</h2>
-      <nav className="cx-tools" aria-label="Ferramentas de estudo">
-        {[...atalhos.filter(([id])=>id!=="biblioteca"),["ajuda","Aluno Ajuda Aluno","grupo"]].map(([id,titulo,arte])=>
-          <button key={id} onClick={()=>atalho(id)}><Arte nome={arte}/><span>{titulo}</span><ChevronRight size={17}/></button>)}
-      </nav>
-      <div className="ce-grade">
-        <section className="ce-painel ce-materias" ref={gradeRef} tabIndex="-1">
-          <header>
-            <BookOpen />
-            <h2>Minhas disciplinas</h2>
-            <small>{disciplinas.length} disciplinas</small>
-          </header>
-          <div>
-            {disciplinas.map(([d, arte]) => (
-              <button key={d} onClick={() => buscar({ disciplina: d })}>
-                <Arte nome={arte} />
-                <span>{d}</span>
-              </button>
-            ))}
-          </div>
-        </section>
+      <section className="inicio-painel cx-extra">
+        <h2>Olá, {nome?.trim().split(/\s+/)[0] || "estudante"}!</h2>
+        <button onClick={editar} aria-label={"Alterar ano escolar: "+rotulo(ano)}><GraduationCap/>{rotulo(ano)}</button>
+        <button onClick={retomar}>{recente?.assunto || "Sua primeira sessão"}</button>
+        <button onClick={()=>janela("erros")}>Meus erros</button>
+        <button onClick={()=>janela("biblioteca")}>Compartilhar resumo</button>
+        <button onClick={()=>janela("desempenho")}>Meu desempenho</button>
+        <button onClick={()=>janela("ajuda")}>Aluno Ajuda Aluno</button>
+        <button onClick={()=>janela("avisos")}><Bell/>Lembretes</button>
+      </section>
+      <div className="ce-grade cx-bottom">
         <section className="ce-painel ce-revisoes">
           <header>
             <RotateCcw />
@@ -392,25 +368,6 @@ export default function Dashboard({
           )}
           <button className="ce-link" onClick={() => janela("tarefa")}>
             Ver planejamento completo <ChevronRight size={15} />
-          </button>
-        </section>
-        <section className="ce-painel ce-meta">
-          <Arte nome="foguete" />
-          <header>
-            <Target />
-            <h2>Metas de estudo</h2>
-          </header>
-          <p>
-            {ajudaCarga ||
-              (metas.length
-                ? metas.filter((i) => !i.concluido).length + " em andamento"
-                : "Defina seu próximo objetivo.")}
-          </p>
-          {metas.length > 0 && (
-            <Barra valor={progresso} rotulo="Metas concluídas" />
-          )}
-          <button className="ce-link" onClick={() => janela("meta")}>
-            Minhas metas <ArrowRight size={14} />
           </button>
         </section>
         <section className="ce-painel ce-tempo">
@@ -547,11 +504,14 @@ export default function Dashboard({
 }
 
 export function PreviaCentral(){
- const [ano,trocar]=useState(9);
+ const [ano,trocar]=useState(11);
  const [aberto,exibir]=useState(false);
  const rotulo=n=>n<10?n+"º ano":n-9+"ª série EM";
  const grade=materias.filter(([d])=>ano>=10?d!=="Ciências da Natureza":!["Física","Química","Biologia","Literatura","Produção Textual","Sociologia"].includes(d)).map(([disciplina])=>({ano,disciplina}));
- return <main className="cx-demo"><aside>Prévia · Dados de exemplo <a href="/estudos">Entrar na Central</a></aside>
+ return <MemoryRouter initialEntries={["/estudos"]}><div className="app-shell cx-demo" onClickCapture={e=>{
+ const a=e.target.closest(".app-sidebar a");
+ if(a){e.preventDefault();window.location.assign(a.href)}
+}}><Sidebar/><div className="app-main"><main className="site-main">
  <Dashboard key={ano} demonstracao nome="Ana" ano={ano} grade={grade} rotulo={rotulo} editar={()=>exibir(true)}/>
- {aberto&&<Janela titulo="Ano escolar" fechar={()=>exibir(false)}><article>{[6,7,8,9,10,11,12].map(n=><button key={n} className="button" onClick={()=>{trocar(n);exibir(false)}}>{rotulo(n)}</button>)}</article></Janela>}</main>
+ {aberto&&<Janela titulo="Ano escolar" fechar={()=>exibir(false)}><article>{[6,7,8,9,10,11,12].map(n=><button key={n} className="button" onClick={()=>{trocar(n);exibir(false)}}>{rotulo(n)}</button>)}</article></Janela>}<small>Prévia com dados de exemplo · <a href="/estudos">Entrar na Central</a></small></main></div></div></MemoryRouter>
 }

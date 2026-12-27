@@ -4,7 +4,7 @@ import { useSupabaseQuery } from '../hooks/useSupabaseQuery.js';
 import { supabase } from '../lib/supabase.js';
 
 const dia = data => new Intl.DateTimeFormat('sv-SE', {timeZone:'America/Sao_Paulo'}).format(new Date(data));
-export default function AtividadeEstudo({ aluno }) {
+export default function AtividadeEstudo({ aluno, abrirMetas }) {
   const inicio = new Date();
   inicio.setDate(inicio.getDate() - 6);
   inicio.setHours(0,0,0,0);
@@ -21,7 +21,7 @@ export default function AtividadeEstudo({ aluno }) {
     </section>
     <section className="inicio-painel"><h2><Trophy/>Conquistas</h2><div className="conquistas-grade">
       <div><BookOpen/><strong>Primeiro conteúdo</strong><small>{sessoes.data?.length ? 'Concluído nesta semana' : 'Estude um conteúdo para começar'}</small></div>
-      <div><Target/><strong>Metas pessoais</strong><Link to="/estudos?abrir=meta">Acompanhar metas</Link></div>
+      <div><Target/><strong>Metas pessoais</strong>{abrirMetas ? <button className="cx-link" onClick={abrirMetas}>Acompanhar metas</button> : <Link to="/estudos?abrir=meta">Acompanhar metas</Link>}</div>
     </div></section>
   </>;
 }
