@@ -1,12 +1,3 @@
-.app-shell:has(.ce-dashboard) { background:var(--est-luz); }
-.app-shell:has(.ce-dashboard) .app-sidebar { background:linear-gradient(165deg,var(--est-noite),var(--color-blue),var(--est-marinho)); }
-.app-shell:has(.ce-dashboard) .sidebar-brand::after { content:'GEA'; display:block; color:var(--color-white); font:800 1rem var(--font-display); letter-spacing:.14em; }
-.app-shell:has(.ce-dashboard) .sidebar-link, .app-shell:has(.ce-dashboard) .sidebar-link svg {color:var(--color-white)}
-.app-shell:has(.ce-dashboard) .sidebar-link:hover {background:var(--est-noite)}
-.app-shell:has(.ce-dashboard) .sidebar-link.is-active {background:var(--color-yellow);color:var(--est-noite)}
-.app-shell:has(.ce-dashboard) .sidebar-link.is-active svg {color:inherit}
-.app-shell:has(.ce-dashboard) .topbar {background:linear-gradient(110deg,var(--est-noite),var(--color-blue),var(--est-violeta));}
-.app-shell:has(.ce-dashboard) .topbar-profile {color:var(--color-white)}
 .ce-dashboard {max-width:1440px;margin:auto;padding:12px 0 28px;color:var(--est-noite);font-family:var(--font-body);container-type:inline-size;}
 .ce-dashboard h1,.ce-dashboard h2,.ce-dashboard h3,.ce-dashboard strong,.ce-dashboard button {font-family:var(--font-display)}
 .ce-dashboard h1,.ce-dashboard h2,.ce-dashboard h3,.ce-dashboard p {margin:0}

@@ -1,9 +1,13 @@
+import AtividadeEstudo from "../AtividadeEstudo.jsx";
+import Livros from "./Livros.jsx";
+import "../../styles/inicio-painel.css";
 import { lazy, Suspense, useEffect, useRef, useState } from 'react';
-import { ArrowRight, Bell, BookOpen, CalendarDays, ChevronRight, GraduationCap, Play, RotateCcw, Search, Target, Timer } from 'lucide-react';
+import { Layers, ChartColumn, Route, FileText, ClipboardCheck, CalendarCheck, GalleryVerticalEnd, Bell, BookOpen, CalendarDays, ChevronRight, GraduationCap, Play, RotateCcw, Target, Timer } from 'lucide-react';
 import { useSupabaseQuery } from '../../hooks/useSupabaseQuery.js';
 import { supabase } from '../../lib/supabase.js';
 import { Agenda, Biblioteca, Foco, Janela } from './Ferramentas.jsx';
 import '../../styles/dashboard-estudos.css';
+import './Central.css';
 
 const Motor = lazy(() => import('./MotorEstudos.jsx'));
 const materias = Object.entries({
@@ -27,7 +31,7 @@ export default function Dashboard({ aluno, ano, nome, grade, rotulo, editar, adm
   const params = new URLSearchParams(window.location.search);
   const entrada = params.get('abrir');
   const [modal, abrir] = useState(() => ['acervo','cartao','tarefa','meta','praticar','desempenho','foco'].includes(entrada) ? entrada : '');
-  const [termo, digitar] = useState('');
+  const [todas, expandir] = useState(false);
   const [filtros, filtrar] = useState(() => ({ disciplina: params.get('disciplina') || '', termo: params.get('termo') || '' }));
   const [versao, atualizar] = useState(0);
   const [aviso, informar] = useState('');
@@ -47,7 +51,7 @@ export default function Dashboard({ aluno, ano, nome, grade, rotulo, editar, adm
   const revisoes=cartoes.filter(i=>i.data<=hoje);
   const disciplinas=materias.filter(([d])=>grade.some(i=>i.ano===ano && i.disciplina===d));
   const progresso=metas.length ? Math.round(100*metas.filter(i=>i.concluido).length/metas.length) : 0;
-  const pesquisa=useRef(null);
+
   const gradeRef=useRef(null);
   const atualiza=()=>atualizar(v=>v+1);
   function janela(id) { informar(''); abrir(id); }
@@ -70,31 +74,52 @@ export default function Dashboard({ aluno, ano, nome, grade, rotulo, editar, adm
     else buscar();
   }
   return <div className="ce-dashboard">
-    <header className="ce-cab"><Arte nome="aberto"/><div><h1>Conecta Estudos</h1><p>Seu espaço para aprender, praticar, revisar e evoluir.</p></div>
-      <button aria-label="Abrir lembretes de estudo" onClick={()=>janela('avisos')}><Bell size={19}/></button>
-    </header>
-    <div className="ce-intro">
-      <section className="ce-hero"><img className="ce-mesa" src="/estudos/mesa.webp" alt="" fetchPriority="high" />
-        <button className="ce-ano" onClick={editar} aria-label={'Alterar ano escolar: '+rotulo(ano)}><GraduationCap size={19}/>{ano<10 ? ano+'º ano' : (ano-9)+'ª série EM'}</button>
-        <div className="ce-saudacao"><h2>Olá, <mark>{nome?.trim().split(/\s+/)[0] || 'estudante'}!</mark></h2>
-        <p>Pronto para estudar? Pesquise um conteúdo, explore materiais e organize seus estudos.</p>
-        <form role="search" onSubmit={e=>{e.preventDefault();buscar({termo:termo.trim()});}}>
-          <button aria-label="Pesquisar no acervo"><Search size={19}/></button><input ref={pesquisa} aria-label="O que você quer aprender hoje?" type="search" maxLength={100} value={termo} onChange={e=>digitar(e.target.value)} placeholder="O que você quer aprender hoje?"/>
-        </form></div>
+      <div className="cx-layout">
+        <div className="cx-primary">
+          <section className="cx-banner">
+            <Livros/>
+            <h1><BookOpen/>Central de Estudos</h1>
+            <p>Acesse conteúdos, exercícios e revisões<br/> para aprender, praticar e evoluir.</p>
+            <div>
+              <button onClick={()=>buscar()}><Play/>Começar a estudar</button>
+              <button onClick={()=>atalho("disciplinas")}><Layers/>Minhas disciplinas</button>
+            </div>
+          </section>
+          <nav className="cx-six" aria-label="Ferramentas de estudo">
+            {[
+              ["Exercícios",ClipboardCheck,()=>buscar({etapa:"Praticar"})],
+              ["Resumos",FileText,()=>janela("biblioteca")],
+              ["Flashcards",GalleryVerticalEnd,()=>janela("cartao")],
+              ["Trilhas",Route,()=>buscar({etapa:"Aprender"})],
+              ["Planejamento",CalendarCheck,()=>janela("tarefa")],
+              ["Simulados",ChartColumn,()=>buscar({etapa:"Testar"})],
+            ].map(([label,Icon,action])=><button key={label} onClick={action}><Icon/><span>{label}<ChevronRight/></span></button>)}
+          </nav>
+          <section className="inicio-painel cx-subjects" ref={gradeRef} tabIndex={-1}>
+            <header><h2><BookOpen/>Minhas disciplinas</h2>
+              <button onClick={()=>disciplinas.length>10?expandir(!todas):editar()} aria-expanded={disciplinas.length>10?todas:undefined}>{todas?"Mostrar menos":disciplinas.length+" disciplinas"}<ChevronRight size={16}/></button>
+            </header>
+            <div>{disciplinas.slice(0,todas?undefined:10).map(([d,arte])=><button key={d} onClick={()=>buscar({disciplina:d})}><Arte nome={arte}/>{d}</button>)}</div>
+          </section>
+        </div>
+        <aside className="cx-stats">
+          <section className="inicio-painel">
+            <h2><Target/>Meu progresso</h2>
+            <div className="inicio-meta"><strong style={{"--progresso":progresso+"%"}}><span>{progresso}%</span></strong>
+              <div><strong>Metas de estudo</strong><p>{metas.filter(m=>m.concluido).length} de {metas.length} concluídas</p><button className="cx-link" onClick={()=>janela("meta")}>Ver metas</button></div>
+            </div>
+          </section>
+          <AtividadeEstudo aluno={aluno} abrirMetas={()=>janela("meta")}/>
+        </aside>
+      </div>
+      <section className="inicio-painel cx-extra">
+        <h2>Olá, {nome?.trim().split(/\s+/)[0] || "estudante"}!</h2>
+        <button onClick={editar} aria-label={"Alterar ano escolar: "+rotulo(ano)}><GraduationCap/>{rotulo(ano)}</button>
+        <button onClick={retomar}>{recente?.assunto || "Sua primeira sessão"}</button>
+        <button onClick={()=>janela("desempenho")}>Meu desempenho</button>
+        <button onClick={()=>janela("avisos")}><Bell/>Lembretes</button>
       </section>
-      <section className="ce-continuar"><h2><Play size={17}/> Continue estudando</h2>
-        <Arte nome={materias.find(([d])=>d===recente?.disciplina)?.[1] || 'dna'}/>
-        <div className="ce-recente"><strong>{resumo.loading ? 'Carregando…' : resumo.error ? 'Histórico indisponível' : recente?.assunto || 'Sua primeira sessão'}</strong>
-        <small>{recente?.disciplina || 'Escolha um assunto para começar.'}</small>
-        {recente && <><Barra valor={Math.round(100*dados.assunto_concluidas/Math.max(1,dados.assunto_total))} rotulo="Sessões do assunto concluídas"/><small>das sessões concluídas</small></>}</div>
-        <button onClick={retomar}><Play size={15}/>{recente ? 'Retomar estudo' : 'Começar a estudar'}</button>
-      </section>
-    </div>
-    <nav className="ce-atalhos" aria-label="Ferramentas de estudo">{atalhos.map(([id,titulo,arte])=><button key={id} className={'ce-tile ce-'+id} onClick={()=>atalho(id)}>
-      <Arte nome={arte}/><span>{titulo}</span><ChevronRight className="ce-seta" size={19}/></button>)}</nav>
-    <div className="ce-grade">
-      <section className="ce-painel ce-materias" ref={gradeRef} tabIndex="-1"><header><BookOpen/><h2>Minhas disciplinas</h2><small>{disciplinas.length} disciplinas</small></header>
-        <div>{disciplinas.map(([d,arte])=><button key={d} onClick={()=>buscar({disciplina:d})}><Arte nome={arte}/><span>{d}</span></button>)}</div></section>
+      <div className="ce-grade cx-bottom">
       <section className="ce-painel ce-revisoes"><header><RotateCcw/><h2>Próximas revisões</h2></header>
         {cartoes.slice(0,3).map(i=><div className="ce-linha" key={i.id}><Arte nome={materias.find(([d])=>d===i.disciplina)?.[1] || 'fichas'}/><span>{i.titulo}</span><small>{i.data<=hoje ? 'Disponível' : dataCurta(i.data)}</small></div>)}
         {!cartoes.length && <p>{ajudaCarga || 'Crie seu primeiro flashcard para programar uma revisão.'}</p>}
@@ -103,9 +128,6 @@ export default function Dashboard({ aluno, ano, nome, grade, rotulo, editar, adm
         {dia.slice(0,3).map(i=><label className="ce-linha" key={i.id}><input type="checkbox" checked={i.concluido} disabled={ocupado} onChange={()=>salvar(()=>supabase.from('estudos_agenda').update({concluido:!i.concluido}).eq('id',i.id).select('id').single())}/>{i.titulo}</label>)}
         {!dia.length && <p>{ajudaCarga || 'Escolha uma tarefa para o seu dia.'}</p>}
         <button className="ce-link" onClick={()=>janela('tarefa')}>Ver planejamento completo <ChevronRight size={15}/></button></section>
-      <section className="ce-painel ce-meta"><Arte nome="foguete"/><header><Target/><h2>Metas de estudo</h2></header>
-        <p>{ajudaCarga || (metas.length ? metas.filter(i=>!i.concluido).length+' em andamento' : 'Defina seu próximo objetivo.')}</p>
-        {metas.length>0 && <Barra valor={progresso} rotulo="Metas concluídas"/>}<button className="ce-link" onClick={()=>janela('meta')}>Minhas metas <ArrowRight size={14}/></button></section>
       <section className="ce-painel ce-tempo"><Arte nome="relogio"/><header><Timer/><h2>Modo foco</h2></header><p>Estude com pausas programadas.</p>
         <button className="ce-iniciar" onClick={()=>janela('foco')}><Play size={14}/>Iniciar sessão</button></section>
     </div>
