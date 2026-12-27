@@ -2,9 +2,18 @@
 .cx-layout,.cx-primary,.cx-stats,.cx-six,.cx-subjects>div{display:grid;gap:clamp(14px,1.65cqw,24px);min-width:0}
 .cx-layout{grid-template-columns:minmax(0,2.27fr) minmax(270px,1fr);align-items:start}
 .cx-primary,.cx-stats{grid-template-columns:minmax(0,1fr)}
-.cx-banner{position:relative;isolation:isolate;overflow:hidden;background:linear-gradient(155deg,#0046cc,#002381 84%);border-radius:21px;padding:clamp(20px,2.55cqw,38px);color:white}
-.cx-banner:before,.cx-banner:after{content:"";position:absolute;z-index:-2;width:56%;height:69%;bottom:-56%;right:-13%;border-radius:50%;background:#0061e1;transform:rotate(-13deg)}
-.cx-banner:after{right:-20%;bottom:-60%;border-top:15px solid #0095ff}
+.cx-banner{
+  position:relative;
+  isolation:isolate;
+  background:
+    radial-gradient(ellipse 39% 34% at 99% 118%,#0056d9 0 80%,#008cff 81% 93%,transparent 94%),
+    radial-gradient(ellipse 46% 38% at 94% 120%,#0053cf 0 96%,transparent 97%),
+    linear-gradient(155deg,#0046cc,#002381 84%);
+  border-radius:21px;
+  padding:clamp(20px,2.55cqw,38px);
+  color:white;
+}
+.cx-banner>div{flex-wrap:wrap;max-width:68%}
 .cx-art{position:absolute;right:2%;top:5%;height:90%;width:32%;z-index:-1;filter:drop-shadow(0 8px 5px #00053b55)}
 .cx-banner h1,.cx-banner>div,.cx-banner button,.cx-six span,.cx-subjects header,.cx-subjects header button,.cx-extra,.cx-extra button{display:flex;align-items:center;gap:10px}
 .site-main .cx-banner h1,.cx-banner h1{font:800 clamp(25px,3.46cqw,52px)/1.07 var(--font-display);color:white;letter-spacing:-.04em;margin:0;gap:.5em}
@@ -75,10 +84,10 @@
 }
 @container(max-width:550px){
 .site-main .cx-banner h1{font-size:clamp(20px,5.7cqw,30px)}
-.cx-art{top:2%;right:1%;width:25%;height:54%}
+.cx-art{top:12%;right:2%;width:23%;height:40%}
 .ce-dashboard .cx-banner p{max-width:72%;font-size:15px;margin:12px 0 18px}
 .cx-banner p br,.cx-six span svg,.cx-bar .topbar-profile{display:none}
-.cx-banner>div{flex-direction:column;align-items:stretch}
+.cx-banner>div{max-width:none;flex-direction:column;align-items:stretch}
 .cx-subjects header{flex-wrap:wrap;margin-bottom:12px}
 .cx-demo .cx-bar form{flex:1;padding:12px}
 .cx-demo .cx-bar{padding:0 0 10px;gap:8px}
@@ -96,4 +105,9 @@
 .app-shell .ce-dashboard .cx-six button{font-size:clamp(11px,3.6cqw,14px)}
 .cx-demo .cx-bar .topbar-profile{display:none}
 .cx-six span{overflow-wrap:anywhere}
+}
+
+@container(min-width:551px) and (max-width:680px){
+  .cx-banner>div{max-width:none}
+  .cx-art{height:60%;top:4%}
 }
