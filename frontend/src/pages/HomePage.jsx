@@ -9,7 +9,7 @@ import { usePageMeta } from '../hooks/usePageMeta.js';
 import { useSupabaseQuery } from '../hooks/useSupabaseQuery.js';
 import '../styles/inicio-painel.css';
 
-const materias = [['Matemática','calculadora'],['Português','aberto'],['Física','atomo'],['Química','frasco'],['Biologia','dna'],['História','templo'],['Geografia','globo'],['Inglês','idioma'],['Literatura','literatura'],['Produção Textual','caneta']];
+const materias = [['Matemática','calculadora'],['Português','aberto'],['Física','atomo'],['Química','frasco'],['Biologia','dna'],['História','templo'],['Geografia','globo'],['Inglês','idioma'],['Literatura','literatura'],['Produção Textual','caneta'],['Filosofia','cerebro'],['Sociologia','grupo'],['Ensino Religioso','saber'],['Artes','paleta'],['Educação Física','tenis'],['Ciências da Natureza','microscopio']];
 const atalhos = [[BookOpen,'Central de Estudos','/estudos'],[ClipboardCheck,'Exercícios','/estudos?abrir=praticar'],[Newspaper,'Resumos','/estudos?abrir=acervo'],[Layers,'Flashcards','/estudos?abrir=cartao'],[Target,'Trilhas','/estudos?abrir=acervo'],[ListChecks,'Meu planejamento','/estudos?abrir=tarefa']];
 const data = inicio => new Date(inicio).toLocaleDateString('pt-BR',{day:'2-digit',month:'short'});
 function Painel({titulo,icone:Icone,children}) {
@@ -25,12 +25,19 @@ function Progresso({aluno}) {
 export default function HomePage() {
   usePageMeta({titulo:'Início',descricao:'Estudos, agenda escolar e notícias do GEA.'});
   const {perfil,session}=useAuth();
+  const grade=useSupabaseQuery(async()=>{
+    if(!session?.user?.id)return {data:[]}
+    const p=await supabase.from('estudos_perfis').select('ano').eq('aluno',session.user.id).maybeSingle()
+    if(!p.data?.ano)return {data:[]}
+    return supabase.from('estudos_curriculo').select('disciplina').eq('ano',p.data.ano)
+  },[session?.user?.id])
+  const visiveis=grade.data?.length?materias.filter(([d])=>grade.data.some(x=>x.disciplina===d)):materias.slice(0,10)
   const agenda=useSupabaseQuery(()=>supabase.from('eventos').select('id,titulo,inicio').gte('inicio',new Date().toISOString()).order('inicio').limit(4),[]);
   const noticias=useSupabaseQuery(()=>carregarCapas(supabase.from('noticias').select('id,titulo,resumo,imagem_url').eq('publicado',true).order('publicado_em',{ascending:false}).limit(2)),[]);
   return <div className="inicio-gea"><div className="inicio-coluna">
     <section className="boas-vindas"><div><h1>Olá, {perfil?.nome?.trim().split(/\s+/)[0] || 'estudante'}!</h1><p>Tudo o que você precisa para sua vida escolar em um só lugar.</p><div className="hero-actions"><Link to="/estudos"><Play size={17}/> Começar a estudar</Link><Link to="/calendario"><CalendarDays size={17}/> Ver calendário</Link></div></div><IlustracaoEstudos/></section>
     <nav className="inicio-acessos" aria-label="Atalhos de estudo">{atalhos.map(([Icone,nome,url])=><Link key={nome} to={url}><Icone/>{nome}<ChevronRight size={14}/></Link>)}</nav>
-    <div className="inicio-dupla"><Painel titulo="Minhas disciplinas" icone={BookOpen}><div className="inicio-materias">{materias.map(([nome,arte])=><Link key={nome} to={'/estudos?abrir=acervo&disciplina='+encodeURIComponent(nome)}><img alt="" src={'/estudos/'+arte+'.webp'}/>{nome}</Link>)}</div></Painel>
+    <div className="inicio-dupla"><Painel titulo="Minhas disciplinas" icone={BookOpen}><div className="inicio-materias">{visiveis.map(([nome,arte])=><Link key={nome} to={'/estudos?abrir=acervo&disciplina='+encodeURIComponent(nome)}><img alt="" src={'/estudos/'+arte+'.webp'}/>{nome}</Link>)}</div></Painel>
     <Painel titulo="Próximos compromissos" icone={CalendarDays}>{agenda.loading ? <p>Carregando agenda…</p> : agenda.error ? <p>Agenda indisponível.</p> : !agenda.data?.length ? <p>Nenhum compromisso agendado.</p> : agenda.data.map(e=><p key={e.id}><b>{e.titulo}</b> · {data(e.inicio)}</p>)}<Link to="/calendario">Ver calendário completo</Link></Painel></div>
     <Painel titulo="Últimas notícias do GEA" icone={Newspaper}>{noticias.loading ? <p>Carregando notícias…</p> : noticias.error ? <p>Jornal indisponível.</p> : !noticias.data?.length ? <p>Nenhuma notícia publicada.</p> : noticias.data.map(n=><article className="inicio-noticia" key={n.id}>{n.imagem_url && <img src={n.imagem_url} alt="" loading="lazy"/>}<div><Link to={'/jornal/'+n.id}>{n.titulo}</Link><p>{n.resumo}</p></div></article>)}<Link to="/jornal">Ver jornal</Link></Painel>
     </div><aside className="inicio-coluna"><Progresso key={session?.user?.id || 'visitante'} aluno={session?.user?.id}/>

@@ -1,0 +1,5 @@
+# Agente 16 — Acessibilidade digital
+
+- Revisão estática das estruturas de `Biblioteca.jsx` e `Janela` em `Ferramentas.jsx`: diálogo nativo com título associado, rótulos de inputs principais e feedback de ações com role="status". O fluxo de recuperar envio interrompido continha um input de arquivo sem nome acessível, dificultando seu uso com leitores de tela e a distinção entre vários materiais. Achado relacionado aos critérios WCAG 2.2 1.3.1 e 4.1.2 (relações e nome/role/valor).
+- Corrigi o campo adicionando nome acessível individualizado "Reenviar arquivo de [título]" e o mesmo atributo accept de formatos permitidos do formulário inicial. Não alterei layout, nem fluxo de reenvio ou banco. O atributo accept auxilia a seleção, não é validação de segurança.
+- Teste: `npm test -w frontend -- --run src/test/biblioteca-acessivel.test.jsx` — 1/1 aprovado, verificando dois materiais sintéticos com nomes acessíveis distintos e tipos aceitos. Revisão estática não equivale a certificação WCAG; seguem pendentes testes manuais com teclado, leitor de tela e contraste em todas as rotas autenticadas. Nenhuma alteração remota.

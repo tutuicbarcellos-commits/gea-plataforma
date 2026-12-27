@@ -27,10 +27,10 @@ describe('dashboard da Central de Estudos', () => {
     render(<Agenda tipo="cartao" ano={6} disciplinas={['Português']} hoje="2026-12-02"
       itens={[{id:'cartao',tipo:'cartao',disciplina:'Português',data:'2026-12-02',titulo:'Pergunta de teste',resposta:'Resposta de teste',revisoes:2}]}
       salvar={salvar} ocupado={false}/>);
-    expect(screen.queryByRole('button',{name:'Médio'})).toBeNull();
+    expect(screen.queryByRole('button',{name:'Bom'})).toBeNull();
     fireEvent.click(screen.getByRole('button',{name:'Virar cartão'}));
-    expect(screen.getByText('Resposta de teste')).toBeTruthy();
-    fireEvent.click(screen.getByRole('button',{name:'Médio'}));
+    expect(screen.getByText('Resposta de teste',{selector:'.ce-verso p'})).toBeTruthy();
+    fireEvent.click(screen.getByRole('button',{name:'Bom'}));
     expect(supabase.rpc).toHaveBeenCalledWith('estudos_revisar',{p_id:'cartao',p_nivel:3,p_revisoes:2});
   });
 });

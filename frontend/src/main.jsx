@@ -1,4 +1,4 @@
-import { StrictMode, useEffect } from 'react';
+import { StrictMode, useEffect, lazy, Suspense } from 'react';
 import { createRoot } from 'react-dom/client';
 import { BrowserRouter } from 'react-router-dom';
 import App from './App.jsx';
@@ -37,11 +37,15 @@ function AberturaPronta() {
   return null;
 }
 
+const previaCentral = location.pathname === '/previa-estudos' &&
+  (import.meta.env.DEV || location.hostname === 'gea-plataforma-git-cone-0244fc-tutuicbarcellos-commits-projects.vercel.app');
+const PreviaCentral = lazy(() => import('./components/estudos/Dashboard.jsx').then(m => ({ default: m.PreviaCentral })));
+
 createRoot(document.getElementById('root')).render(
   <StrictMode>
     <AberturaPronta />
     <ErrorBoundary>
-      {configuracaoOk ? (
+      {previaCentral ? <Suspense fallback={<p>Carregando a Central…</p>}><PreviaCentral /></Suspense> : configuracaoOk ? (
         <BrowserRouter>
           <AuthProvider>
             <App />

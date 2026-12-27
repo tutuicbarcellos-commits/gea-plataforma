@@ -1,0 +1,13 @@
+# Agente 02 — Principal Software Architect
+
+**Escopo:** revisão local em 27/12/2026 do monorepo GEA, hotfix do acervo e ramo de homologação, sem alterar produção, design ou dados.
+
+## Achados e decisões
+
+1. **Convergência hotfix/homologação.** A versão de homologação utiliza `MotorEstudos.jsx`, `catalogo.js` e `Pesquisa.jsx` (consulta curricular, local e videoaulas). O hotfix publicado no main filtrou fontes Wikipédia no retorno do banco, enquanto a homologação ainda renderiza diretamente `resultados.data` nas linhas 394–398. Uma futura promoção não pode reintroduzir esse caminho: recomendo módulo comum de política de fontes que normalize nome e valide hostname, aplicado ao retorno RPC antes da exibição, com teste de ausência de links/requests Wikipédia e preservação da paginação. O acervo colaborativo também merece validação na moderação, sem excluir registros existentes. Conciliar main `3b621f35...` com homologação `c79cedc7...`, resolver conflitos de Motor e catálogo explicitamente; não sobrescrever o main.
+
+2. **Pesquisa em camadas e segurança.** `MotorEstudos.jsx` opera acervo local, RPC Supabase e API serverless, com cache de dois minutos e cancelamento; `api/videoaulas.mjs` autentica a chamada e filtra idioma, região, duração e relevância. `vercel.json` exclui Wikipédia do connect-src, restringe o iframe a YouTube sem cookies e permite somente o Supabase específico. Manter os três provedores isolados: conteúdo autoral como fallback offline, RPC para conteúdo aprovado em banco, integração de vídeo somente após confirmação. A API externa deve ser opcional quando não houver chave, quota ou sessão. Priorizar erros de configuração/limite específicos em vez de confundi-los com ausência de resultados. Proteger chaves no serverless.
+
+3. **Compatibilidade e estabilidade do banco.** `ARQUITETURA.md` descreve genericamente Fastify e Supabase, mas omite que o vídeo usa endpoint Vercel; atualizar somente após integração. `0018_security_limits.sql` restringe biblioteca ao ano indicado no perfil, não confirma matrícula. Sem aprovação para migração em produção, mantenha o recurso dependente desse schema em homologação e trate ausência de tabelas em runtime; disponibilizar funções independentes do banco separadamente é mais seguro. Antes da promoção, confirmar versões de migração, preservar dados e backup recuperável e validar fluxos autenticados através de fixtures em ambiente isolado.
+
+**Aceitação:** build Vite sem alterações visuais; regressão dos 3 provedores; política de fonte testada; checagem de migrations idempotentes/reversão; nenhuma credencial no cliente. Não houve deploy, alteração remota, teste com conta real ou certificação de segurança neste agente.

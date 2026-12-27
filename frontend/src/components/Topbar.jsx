@@ -2,6 +2,7 @@ import { useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import { Search, UserRound } from 'lucide-react';
 import { useAuth } from '../hooks/useAuth.jsx';
+import { consultaSegura } from './estudos/consultaSegura.js';
 
 export default function Topbar() {
   const [termo, setTermo] = useState('');
@@ -11,6 +12,12 @@ export default function Topbar() {
   function buscar(evento) {
     evento.preventDefault();
     const limpo = termo.trim().slice(0, 80);
+    if (!consultaSegura(limpo)) {
+      const campo=evento.currentTarget.querySelector("input");
+      campo.setCustomValidity("Digite apenas um assunto de estudo, sem dados pessoais ou links.");
+      campo.reportValidity();
+      return;
+    }
     navigate(`/estudos?abrir=acervo&termo=${encodeURIComponent(limpo)}`);
   }
 
@@ -25,7 +32,7 @@ export default function Topbar() {
           id="busca-global"
           type="search"
           value={termo}
-          onChange={(e) => setTermo(e.target.value)}
+          onChange={(e) => { e.target.setCustomValidity(""); setTermo(e.target.value); }}
           placeholder="Buscar conteúdos, exercícios e materiais"
           maxLength={80}
         />

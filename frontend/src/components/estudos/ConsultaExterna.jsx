@@ -1,1 +1,2 @@
-// Integração externa removida. Mantido por compatibilidade.\nexport default function ConsultaExterna(){return null;}\n
+// Mantido para compatibilidade de importações antigas. Nenhuma consulta externa automática.
+export { default } from "./FontesEstudo.jsx";

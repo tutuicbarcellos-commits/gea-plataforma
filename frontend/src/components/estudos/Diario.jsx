@@ -1,18 +1,66 @@
-import { useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { supabase } from '../../lib/supabase.js';
 import { useSupabaseQuery } from '../../hooks/useSupabaseQuery.js';
 
 function SessaoAtiva({ sessao, alterar, ocupado }) {
-  const [nota, setNota] = useState(sessao.nota);
+  const chave = 'gea:rascunho:' + sessao.aluno + ':' + sessao.id;
+  const [base, definirBase] = useState(sessao);
+  const [rascunho] = useState(() => {
+    try { return JSON.parse(sessionStorage.getItem(chave)); } catch { return null; }
+  });
+  const [nota, setNota] = useState(rascunho?.nota ?? sessao.nota);
+  const [conflito, bloquear] = useState(Boolean(rascunho && rascunho.versao !== sessao.versao && rascunho.nota !== sessao.nota));
+  const [falhou, falhar] = useState(false);
+  const [concluindo, fechar] = useState(false);
+  const atual = useRef(nota);
+  const trava = useRef(false);
+  function guardar(texto, origem) {
+    try {
+      if (texto === origem.nota) sessionStorage.removeItem(chave);
+      else sessionStorage.setItem(chave, JSON.stringify({ nota: texto, versao: origem.versao }));
+    } catch { /* O salvamento remoto funciona mesmo sem armazenamento local. */ }
+  }
+  async function enviar(fim = false) {
+    if (trava.current || conflito || ocupado) return;
+    trava.current = true;
+    fechar(fim);
+    const valores = fim ? { nota, estado: 'concluído' } : { nota };
+    const gravado = await alterar(base, valores);
+    if (gravado) {
+      const nova = { ...base, ...valores, ...gravado };
+      definirBase(nova);
+      guardar(atual.current, nova);
+      falhar(false);
+    } else {
+      falhar(true);
+      fechar(false);
+    }
+    trava.current = false;
+  }
+  useEffect(() => {
+    if (ocupado || concluindo || conflito || falhou || nota === base.nota) return;
+    const timer = setTimeout(() => enviar(), 900);
+    return () => clearTimeout(timer);
+  }, [nota, base, ocupado, concluindo, conflito, falhou]);
   return <article className="est-ativa">
     <h3>{sessao.assunto}</h3>
     <p>{sessao.disciplina} · Sessão em andamento</p>
     <label>Anotações privadas
-      <textarea maxLength={3000} rows={4} value={nota} onChange={e => setNota(e.target.value)} />
+      <textarea maxLength={3000} rows={4} value={nota} disabled={concluindo} onChange={e => {
+        atual.current = e.target.value;
+        setNota(atual.current);
+        guardar(atual.current, base);
+        falhar(false);
+      }} />
     </label>
     <div className="est-acoes">
-      <button disabled={ocupado} onClick={() => alterar(sessao, { nota })}>Salvar anotação</button>
-      <button disabled={ocupado} onClick={() => alterar(sessao, { nota, estado: 'concluído' })}>Concluir sessão</button>
+      {conflito && <div role="alert">Rascunho local de uma versão anterior. Texto salvo no servidor: {base.nota}
+        <button onClick={() => { guardar(nota, base); bloquear(false); }}>Usar meu rascunho e substituir a versão salva</button>
+        <button onClick={() => { atual.current = base.nota; setNota(base.nota); guardar(base.nota, base); bloquear(false); }}>Descartar rascunho</button>
+      </div>}
+      {!conflito && nota !== base.nota && <small>{falhou ? 'Alteração ainda não salva.' : 'Salvamento automático pendente…'}</small>}
+      <button disabled={ocupado || conflito || concluindo} onClick={() => enviar()}>Salvar anotação</button>
+      <button disabled={ocupado || conflito || concluindo} onClick={() => enviar(true)}>Concluir sessão</button>
     </div>
   </article>;
 }
@@ -34,10 +82,11 @@ export default function Diario({ aluno, versao, renovar, pesquisar }) {
     try {
       const base = supabase.from('estudos_sessoes');
       const acao = valores ? base.update(valores) : base.delete();
-      const { error } = await acao.eq('aluno', aluno).eq('id', item.id).eq('estado', item.estado).eq('versao', item.versao).select('id').single();
+      const { data, error } = await acao.eq('aluno', aluno).eq('id', item.id).eq('estado', item.estado).eq('versao', item.versao).select('id,versao').single();
       if (error) throw error;
       setAviso(valores ? 'Alteração salva.' : 'Assunto removido.');
-      renovar();
+      if (!valores || valores.estado) renovar();
+      return data;
     } catch (erro) {
       if (erro.code === 'PGRST116') {
         setAviso('A sessão mudou em outra aba. Copie sua anotação e recarregue a página para ver a versão salva.');

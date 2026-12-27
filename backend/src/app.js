@@ -1,3 +1,4 @@
+import {videos} from '../../api/videoaulas.mjs';
 import Fastify from 'fastify';
 import helmet from '@fastify/helmet';
 import cors from '@fastify/cors';
@@ -14,5 +15,6 @@ export async function buildApp() {
 
   await app.register(healthRoutes, { prefix: '/api' });
 
+  app.post('/api/videoaulas', async (req,reply)=>{const [status,data]=await videos(req.body,req.headers.authorization);return reply.code(status).send(data)});
   return app;
 }

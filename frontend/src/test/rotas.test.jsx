@@ -79,7 +79,7 @@ describe('rotas publicas', () => {
     expect(document.activeElement).toBe(botao);
     fireEvent.click(botao);
     fireEvent.click(screen.getByRole('link', { name: 'Buscar' }));
-    const campo = await screen.findByLabelText('Buscar notícias e eventos', { selector: '#termo-busca' });
+    const campo = await screen.findByLabelText('Buscar conteúdos, notícias e eventos', { selector: '#termo-busca' });
     fireEvent.change(campo, { target: { value: 'feira' } });
     fireEvent.click(screen.getByRole('button', { name: 'Buscar' }));
     expect(await screen.findByText('Resultados para "feira"')).toBeTruthy();
