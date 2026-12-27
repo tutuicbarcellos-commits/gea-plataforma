@@ -22,6 +22,8 @@ import { useSupabaseQuery } from "../../hooks/useSupabaseQuery.js";
 import { supabase } from "../../lib/supabase.js";
 import { Agenda, Foco, Janela } from "./Ferramentas.jsx";
 import "../../styles/dashboard-estudos.css";
+import "./Central.css";
+import Amostra from "./Amostra.jsx";
 
 const Motor = lazy(() => import("./MotorEstudos.jsx"));
 const materias = Object.entries({
@@ -96,9 +98,10 @@ export default function Dashboard({
   rotulo,
   editar,
   admin,
+  demonstracao = false,
 }) {
   const params = new URLSearchParams(window.location.search);
-  const entrada = params.get("abrir");
+  const entrada = demonstracao ? "" : params.get("abrir");
   const [modal, abrir] = useState(() =>
     [
       "erros",
@@ -131,7 +134,7 @@ export default function Dashboard({
     return () => clearInterval(t);
   }, []);
   const agenda = useSupabaseQuery(
-    () =>
+    () => demonstracao ? Promise.resolve({data:[]}) :
       supabase
         .from("estudos_agenda")
         .select("*")
@@ -143,7 +146,7 @@ export default function Dashboard({
     [aluno, ano, versao],
   );
   const resumo = useSupabaseQuery(
-    () => supabase.rpc("estudos_resumo", { p_ano: ano }),
+    () => demonstracao ? Promise.resolve({data:{recente:{assunto:"Equação do segundo grau",disciplina:"Matemática"},assunto_total:4,assunto_concluidas:2}}) : supabase.rpc("estudos_resumo", { p_ano: ano }),
     [aluno, ano, versao],
   );
   const dados = resumo.data || {};
@@ -221,7 +224,7 @@ export default function Dashboard({
       });
     else buscar();
   }
-  if (modal === "acervo")
+  if (!demonstracao && modal === "acervo")
     return (
       <section className="ce-dashboard pagina-acervo">
         <button
@@ -253,65 +256,23 @@ export default function Dashboard({
     );
   return (
     <div className="ce-dashboard">
-      <header className="ce-cab">
-        <Arte nome="aberto" />
-        <div>
-          <h1>Conecta Estudos</h1>
-          <p>Seu espaço para aprender, praticar, revisar e evoluir.</p>
-        </div>
-        <button
-          aria-label="Abrir lembretes de estudo"
-          onClick={() => janela("avisos")}
-        >
-          <Bell size={19} />
-        </button>
+      <header className="cx-top">
+        <Arte nome="aberto"/><h1>Conecta <span>Estudos</span></h1>
+        <button onClick={editar} aria-label={"Alterar ano escolar: " + rotulo(ano)}><GraduationCap size={19}/>{ano<10 ? ano+"º ano" : ano-9+"ª série EM"}</button>
+        <button aria-label="Abrir lembretes de estudo" onClick={()=>janela("avisos")}><Bell size={19}/></button>
       </header>
-      <div className="ce-intro">
-        <section className="ce-hero">
-          <img
-            className="ce-mesa"
-            src="/estudos/mesa.webp"
-            alt=""
-            fetchPriority="high"
-          />
-          <button
-            className="ce-ano"
-            onClick={editar}
-            aria-label={"Alterar ano escolar: " + rotulo(ano)}
-          >
-            <GraduationCap size={19} />
-            {ano < 10 ? ano + "º ano" : ano - 9 + "ª série EM"}
-          </button>
-          <div className="ce-saudacao">
-            <h2>
-              Olá, <mark>{nome?.trim().split(/\s+/)[0] || "estudante"}!</mark>
-            </h2>
-            <p>
-              Pesquise por assunto. A busca consulta YouTube e Wikipédia. Não
-              inclua dados pessoais.
-            </p>
-            <form
-              role="search"
-              onSubmit={(e) => {
-                e.preventDefault();
-                buscar({ termo: termo.trim(), externa: true });
-              }}
-            >
-              <button aria-label="Pesquisar no acervo">
-                <Search size={19} />
-              </button>
-              <input
-                ref={pesquisa}
-                aria-label="O que você quer aprender hoje?"
-                type="search"
-                maxLength={100}
-                value={termo}
-                onChange={(e) => digitar(e.target.value)}
-                placeholder="O que você quer aprender hoje?"
-              />
-            </form>
-          </div>
-        </section>
+      <section className="cx-sky">
+        <div className="cx-orbit" aria-hidden="true"><Arte nome="foguete"/><i>✦</i><i>✦</i><i>✦</i></div>
+        <h2>Olá, {nome?.trim().split(/\s+/)[0] || "estudante"}!</h2>
+        <p>O que vamos <em>estudar hoje?</em></p>
+        <form role="search" onSubmit={e=>{e.preventDefault();buscar({termo:termo.trim(),externa:!!termo.trim()})}}>
+          <Search size={22}/><input ref={pesquisa} aria-label="O que você quer aprender hoje?" type="search" maxLength={100} value={termo} onChange={e=>digitar(e.target.value)} placeholder="O que você quer aprender hoje?"/>
+          <button aria-label="Pesquisar no acervo"><span>Pesquisar</span><ArrowRight size={19}/></button>
+        </form>
+        <div className="cx-ideas">{(ano<8?["Frações","Ciclo da água","Verbos"]:["Equação do segundo grau","Fotossíntese","Guerra Fria"]).map(t=><button key={t} onClick={()=>{digitar(t);buscar({termo:t,externa:true})}}>{t}</button>)}</div>
+        <small>{demonstracao?"Explore os exemplos da prévia. Nenhum dado será enviado.":"A busca consulta YouTube e Wikipédia. Evite dados pessoais."}</small>
+      </section>
+      <div className="cx-destaques">
         <section className="ce-continuar">
           <h2>
             <Play size={17} /> Continue estudando
@@ -350,31 +311,14 @@ export default function Dashboard({
             {recente ? "Retomar estudo" : "Começar a estudar"}
           </button>
         </section>
+        <button className="cx-review" onClick={()=>janela("erros")}><Arte nome="alvo"/><strong>Meus erros</strong><span>Entenda cada resposta e tente de novo.</span><b>Revisar <ArrowRight size={16}/></b></button>
+        <button className="cx-share" onClick={()=>janela("biblioteca")}><Arte nome="pasta"/><strong>Compartilhar resumo</strong><span>Troque materiais com colegas do seu ano.</span><b>Abrir biblioteca <ArrowRight size={16}/></b></button>
       </div>
-      <nav className="ce-atalhos" aria-label="Ferramentas de estudo">
-        {atalhos.map(([id, titulo, arte]) => (
-          <button
-            key={id}
-            className={"ce-tile ce-" + id}
-            onClick={() => atalho(id)}
-          >
-            <Arte nome={arte} />
-            <span>{titulo}</span>
-            <ChevronRight className="ce-seta" size={19} />
-          </button>
-        ))}
+      <h2 className="cx-label">Ferramentas de estudo</h2>
+      <nav className="cx-tools" aria-label="Ferramentas de estudo">
+        {[...atalhos.filter(([id])=>id!=="biblioteca"),["ajuda","Aluno Ajuda Aluno","grupo"]].map(([id,titulo,arte])=>
+          <button key={id} onClick={()=>atalho(id)}><Arte nome={arte}/><span>{titulo}</span><ChevronRight size={17}/></button>)}
       </nav>
-      <div className="est-acoes">
-        <button className="button" onClick={() => janela("erros")}>
-          Meus erros
-        </button>{" "}
-        <button className="button" onClick={() => janela("biblioteca")}>
-          Compartilhar resumo
-        </button>{" "}
-        <button className="button" onClick={() => janela("ajuda")}>
-          Aluno Ajuda Aluno
-        </button>
-      </div>
       <div className="ce-grade">
         <section className="ce-painel ce-materias" ref={gradeRef} tabIndex="-1">
           <header>
@@ -489,7 +433,7 @@ export default function Dashboard({
         </p>
       )}
       {!modal && aviso && <p role="status">{aviso}</p>}
-      {modal && (
+      {demonstracao && modal && modal !== "foco" ? <Janela titulo={titulos[modal] || "Explorar"} fechar={()=>abrir("")}><Amostra modal={modal} filtros={filtros} ano={ano} /></Janela> : modal && (
         <Janela
           key={modal}
           titulo={titulos[modal]}
@@ -600,4 +544,14 @@ export default function Dashboard({
       )}
     </div>
   );
+}
+
+export function PreviaCentral(){
+ const [ano,trocar]=useState(9);
+ const [aberto,exibir]=useState(false);
+ const rotulo=n=>n<10?n+"º ano":n-9+"ª série EM";
+ const grade=materias.filter(([d])=>ano>=10?d!=="Ciências da Natureza":!["Física","Química","Biologia","Literatura","Produção Textual","Sociologia"].includes(d)).map(([disciplina])=>({ano,disciplina}));
+ return <main className="cx-demo"><aside>Prévia · Dados de exemplo <a href="/estudos">Entrar na Central</a></aside>
+ <Dashboard key={ano} demonstracao nome="Ana" ano={ano} grade={grade} rotulo={rotulo} editar={()=>exibir(true)}/>
+ {aberto&&<Janela titulo="Ano escolar" fechar={()=>exibir(false)}><article>{[6,7,8,9,10,11,12].map(n=><button key={n} className="button" onClick={()=>{trocar(n);exibir(false)}}>{rotulo(n)}</button>)}</article></Janela>}</main>
 }
