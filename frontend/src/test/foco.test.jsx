@@ -1,0 +1,21 @@
+import {afterEach,it,expect,vi} from 'vitest';
+import {act,cleanup,fireEvent,render,screen} from '@testing-library/react';
+import {Foco} from '../components/estudos/Ferramentas.jsx';
+afterEach(()=>{cleanup();sessionStorage.clear();vi.useRealTimers()});
+it('recupera o prazo ao reabrir e preserva a pausa até encerrar',()=>{
+ vi.useFakeTimers();
+ const painel=render(<Foco/>);
+ fireEvent.click(screen.getByText('Pausa longa'));
+ fireEvent.click(screen.getByText('Iniciar · Pausa longa'));
+ painel.unmount();
+ act(()=>vi.advanceTimersByTime(30000));
+ const outro=render(<Foco/>);
+ expect(screen.getByRole('timer').textContent).toBe('14:30');
+ fireEvent.click(screen.getByText('Pausar · Pausa longa'));
+ outro.unmount();
+ act(()=>vi.advanceTimersByTime(60000));
+ render(<Foco/>);
+ expect(screen.getByRole('timer').textContent).toBe('14:30');
+ fireEvent.click(screen.getByText('Encerrar sessão'));
+ expect(screen.getByRole('timer').textContent).toBe('25:00');
+});

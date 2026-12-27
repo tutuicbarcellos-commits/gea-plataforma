@@ -41,7 +41,7 @@ export default function SearchPage() {
         setParams({ q });
       }}>
         <div className="field">
-          <label htmlFor="termo-busca">Buscar notícias e eventos</label>
+          <label htmlFor="termo-busca">Buscar conteúdos, notícias e eventos</label>
           <input key={params.toString()} id="termo-busca" name="q" type="search" minLength={2} maxLength={80}
             defaultValue={params.get('q') ?? ''} required />
         </div>
@@ -51,9 +51,10 @@ export default function SearchPage() {
         {valido ? `Resultados para "${termo}"` : 'Digite pelo menos duas letras na barra de busca.'}
       </p>
 
+      {valido && <Link className="button" to={"/estudos?abrir=acervo&termo="+encodeURIComponent(termo)}>Estudar “{termo}” na Central</Link>}
       {valido && carregando && <SkeletonLines linhas={4} />}
       {valido && !carregando && total === 0 && (
-        <EmptyState icon={Search} title="Nenhum resultado" text="Tente outras palavras." />
+        <EmptyState icon={Search} title="Sem notícias ou eventos" text="Tente outras palavras." />
       )}
 
       {valido && !carregando && (noticias.data?.length ?? 0) > 0 && (

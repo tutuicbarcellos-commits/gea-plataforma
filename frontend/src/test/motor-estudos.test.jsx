@@ -13,7 +13,7 @@ describe('estudo individual', () => {
     render(<Fracoes />);
     fireEvent.change(screen.getByRole('slider'), {target: {value:'3'}});
     expect(screen.getByRole('status').textContent).toContain('75%');
-    fireEvent.change(screen.getByRole('combobox'), {target: {value:'2'}});
+    fireEvent.change(screen.getByLabelText(/Partes iguais do inteiro/), {target: {value:'2'}});
     expect(screen.getByRole('status').textContent).toContain('2/2');
   });
 
@@ -35,7 +35,7 @@ describe('estudo individual', () => {
       {ano:6,disciplina:'Português'}, {ano:7,disciplina:'Matemática'}, {ano:8,disciplina:'Filosofia'},
     ]} />);
     expect(screen.getByRole('option',{name:'8º ano'})).toBeTruthy();
-    expect(screen.getByLabelText('Ano para consulta').value).toBe('0');
+    expect(screen.getByLabelText('Ano para consulta').value).toBe('7');
     fireEvent.change(screen.getByLabelText('Ano para consulta'),{target:{value:'6'}});
     fireEvent.change(screen.getByLabelText('Disciplina'),{target:{value:'Português'}});
     fireEvent.change(screen.getByLabelText('Etapa'),{target:{value:'Revisar'}});
@@ -50,3 +50,21 @@ describe('estudo individual', () => {
   });
 });
 
+
+it('mantém a trilha de probabilidade mesmo com falha no acervo remoto',async()=>{
+  const chain={select:()=>chain,eq:()=>chain,order:()=>chain,limit:async()=>({data:[]}),range:async()=>({data:[]})};
+  supabase.from.mockReturnValue(chain);
+  supabase.rpc.mockResolvedValue({error:{message:'offline'}});
+  render(<MotorEstudos aluno="teste" anoPerfil={11} rotulo={()=>'2ª série'} grade={[{ano:11,disciplina:'Matemática'}]}
+    inicial={{ano:11,disciplina:'Matemática',termo:'probabilidade'}}/>);
+  expect(await screen.findByText(/Não foi possível pesquisar/)).toBeTruthy();
+  expect(screen.getByText(/espaço amostral/)).toBeTruthy();
+  fireEvent.change(screen.getByLabelText('Etapa'),{target:{value:'Assistir'}});
+  expect(screen.getByRole('link',{name:/Ferretto/}).href).toContain('9emc1fuNePk');
+  fireEvent.change(screen.getByLabelText('Etapa'),{target:{value:'Testar'}});
+  expect(screen.getByText('Iniciar simulado')).toBeTruthy();
+  expect(screen.queryByText(/Ferretto/)).toBeNull();
+  fireEvent.change(screen.getByRole('searchbox'),{target:{value:'trigonometria'}});
+  expect(screen.getByRole('heading',{name:'Trigonometria'})).toBeTruthy();
+  expect(screen.queryByRole('heading',{name:'Probabilidade'})).toBeNull();
+});

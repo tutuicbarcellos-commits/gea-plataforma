@@ -58,7 +58,7 @@ describe('Central de sugestões', () => {
     const progresso = await screen.findByRole('progressbar');
     expect(progresso.value).toBe(3);
     expect(screen.getByText(/1 de dezembro de 2026/)).toBeTruthy();
-    expect(screen.getByText('Em análise')).toBeTruthy();
+    expect(screen.getByText('Em análise', {selector: '.sugestao-estado'})).toBeTruthy();
     expect(screen.getByRole('button', { name: 'Enviar sugestão' }).disabled).toBe(true);
   });
 

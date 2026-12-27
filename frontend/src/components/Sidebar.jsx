@@ -30,7 +30,7 @@ export default function Sidebar() {
           ))}
         </ul>
       </nav>
-      <nav aria-label="Ferramentas de estudo"><h2 className="sidebar-estudos">Estudos</h2><ul className="sidebar-list">{[['Trilhas','acervo',BookOpen],['Exercícios','praticar',BookOpen],['Resumos','acervo',Newspaper],['Flashcards','cartao',MessagesSquare]].map(([nome,abrir,Icone]) => <li key={abrir}><Link className="sidebar-link" to={'/estudos?abrir='+abrir}><Icone size={20}/>{nome}</Link></li>)}</ul></nav>
+      <nav aria-label="Ferramentas de estudo"><h2 className="sidebar-estudos">Estudos</h2><ul className="sidebar-list">{[['Trilhas','acervo',BookOpen],['Exercícios','praticar',BookOpen],['Resumos','acervo&etapa=Revisar',Newspaper],['Flashcards','cartao',MessagesSquare]].map(([nome,abrir,Icone]) => <li key={abrir}><Link className="sidebar-link" to={'/estudos?abrir='+abrir}><Icone size={20}/>{nome}</Link></li>)}</ul></nav>
       <svg className="sidebar-art" viewBox="0 0 240 150" aria-hidden="true" focusable="false">
         <path d="M0 70c40-30 80-30 120 0s80 30 120-5v85H0z" style={{ fill: 'var(--color-sky)' }} />
         <path d="M0 100c50-20 90-20 130 5s70 20 110-5v50H0z" style={{ fill: 'var(--color-pink)' }} />

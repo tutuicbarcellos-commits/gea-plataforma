@@ -32,58 +32,54 @@ export function Agenda({ tipo, itens, ano, disciplinas, hoje, salvar, ocupado })
       {cartao ? <>
         <button onClick={() => virar(virado === item.id ? null : item.id)}>{virado === item.id ? 'Ocultar resposta' : 'Virar cartão'}</button>
         {virado === item.id && <div className="ce-verso"><p>{item.resposta}</p>
-          {item.data <= hoje && [1,3,7].map((valor,i) => <button key={valor} disabled={ocupado} onClick={async () => {
+          {item.data <= hoje && [0,1,3,7].map((valor,i) => <button key={valor} disabled={ocupado} onClick={async () => {
             if(await salvar(() => supabase.rpc('estudos_revisar',{p_id:item.id,p_nivel:valor,p_revisoes:item.revisoes}))) virar(null);
-          }}>{['Difícil','Médio','Fácil'][i]}</button>)}</div>}
+          }}>{['Errei','Difícil','Bom','Fácil'][i]}</button>)}</div>}
       </> : <label><input type="checkbox" checked={item.concluido} disabled={ocupado} onChange={() => salvar(() =>
         supabase.from('estudos_agenda').update({concluido:!item.concluido}).eq('id',item.id).select('id').single())} /> Concluída</label>}
+      {(!cartao || virado===item.id) && <details><summary>Editar e reagendar</summary>
+        <form className="ce-form" onSubmit={async e=>{
+          e.preventDefault();
+          const form=e.currentTarget;
+          const dados=Object.fromEntries(new FormData(form));
+          if(await salvar(()=>supabase.from('estudos_agenda').update(dados).eq('id',item.id).select('id').single())) form.closest('details').open=false;
+        }}>
+          <label>Título<input name="titulo" required maxLength={160} defaultValue={item.titulo}/></label>
+          {cartao && <label>Resposta<textarea required name="resposta" maxLength={2000} defaultValue={item.resposta}/></label>}
+          <label>Data<input type="date" name="data" required defaultValue={item.data}/></label>
+          <button disabled={ocupado}>Salvar alterações</button>
+        </form>
+      </details>}
       <button disabled={ocupado} onClick={() => salvar(() => supabase.from('estudos_agenda').delete().eq('id',item.id).select('id').single())}>Excluir</button>
     </li>)}</ul>
   </>;
 }
 
-export function Biblioteca({ aluno, ano, disciplinas, admin, salvar, ocupado, versao, acervo }) {
-  const [pagina, paginar] = useState(0);
-  const [moderacao, moderar] = useState(false);
-  const envios = useSupabaseQuery(() => {
-    const base = supabase.from('estudos_contribuicoes').select('id,titulo,disciplina,ano,url,estado');
-    return (admin && moderacao ? base.eq('estado','Aguardando moderação') : base.eq('autor',aluno))
-      .order('criado_em',{ascending:false}).order('id').range(pagina*8,pagina*8+8);
-  },[aluno,admin,moderacao,pagina,versao]);
-  return <>
-    <button onClick={acervo}>Consultar materiais do acervo</button>
-    <h3>Compartilhar material por link</h3>
-    <form className="ce-form" onSubmit={async e => {
-      e.preventDefault(); const form=e.currentTarget;
-      const dados=Object.fromEntries(new FormData(form));
-      if(await salvar(() => supabase.from('estudos_contribuicoes').insert({...dados,autorizado:true,ano}))) form.reset();
-    }}>
-      <label>Título<input required minLength={2} maxLength={160} name="titulo" /></label>
-      <label>Assunto<input required minLength={2} maxLength={100} name="assunto" /></label>
-      <label>Disciplina<select name="disciplina">{disciplinas.map(d => <option key={d}>{d}</option>)}</select></label>
-      <label>Trimestre<select name="trimestre">{[1,2,3].map(n => <option key={n}>{n}</option>)}</select></label>
-      <label>Link HTTPS<input type="url" required pattern="https://.+" maxLength={1500} name="url" /></label>
-      <label><input type="checkbox" required /> Sou autor ou tenho autorização para compartilhar.</label>
-      <button disabled={ocupado}>Enviar para moderação</button>
-    </form>
-    <h3>{moderacao ? 'Fila de moderação' : 'Meus envios'}</h3>
-    {admin && <button onClick={() => {moderar(!moderacao); paginar(0);}}>{moderacao ? 'Ver meus envios' : 'Moderar contribuições'}</button>}
-    {envios.loading ? <p role="status">Carregando…</p> : envios.error ? <p role="alert">Falha ao consultar os envios.</p> : <>
-      {!envios.data.length && <p>Nenhum envio nesta página.</p>}
-      <ul className="ce-registros">{envios.data.slice(0,8).map(i => <li key={i.id}><a href={i.url} target="_blank" rel="noopener noreferrer">{i.titulo}</a><small>{i.estado} · {i.disciplina}</small>
-        {moderacao && [true,false].map(sim => <button disabled={ocupado} key={String(sim)} onClick={() => salvar(() => supabase.rpc('estudos_moderar_link',{p_id:i.id,p_aprovar:sim}))}>{sim ? 'Aprovar' : 'Reprovar'}</button>)}</li>)}</ul>
-      {pagina>0 && <button onClick={() => paginar(pagina-1)}>Anterior</button>}
-      {envios.data.length>8 && <button onClick={() => paginar(pagina+1)}>Próxima</button>}
-    </>}
-  </>;
-}
 
+const focoKey = 'gea.foco.v1';
+function lerRelogio() {
+  try {
+    const d=JSON.parse(sessionStorage.getItem(focoKey));
+    if (d && ['Estudo','Pausa','Pausa longa'].includes(d.fase) &&
+      [d.duracao,d.pausa,d.longa].every(v=>Number.isInteger(v)&&v>=1&&v<=120) &&
+      Number.isInteger(d.restante) && d.restante>=0 && d.restante<=7200 &&
+      (d.fim===null || Number.isSafeInteger(d.fim))) return d;
+  } catch { /* armazenamento indisponível */ }
+  return {duracao:25,pausa:5,longa:15,fase:'Estudo',restante:1500,fim:null};
+}
 export function Foco() {
-  const [duracao, configurar] = useState(25);
-  const [pausa, configurarPausa] = useState(5);
-  const [fase, alternar] = useState('Estudo');
-  const [restante, contar] = useState(1500);
-  const [fim, iniciar] = useState(null);
+  const [inicial]=useState(lerRelogio);
+  const [duracao, configurar] = useState(inicial.duracao);
+  const [pausa, configurarPausa] = useState(inicial.pausa);
+  const [longa, configurarLonga] = useState(inicial.longa);
+  const [fase, alternar] = useState(inicial.fase);
+  const [restante, contar] = useState(()=>inicial.fim ? Math.max(0,Math.ceil((inicial.fim-Date.now())/1000)) : inicial.restante);
+  const [fim, iniciar] = useState(inicial.fim);
+  useEffect(()=>{
+    try {
+      sessionStorage.setItem(focoKey, JSON.stringify({duracao,pausa,longa,fase,restante:fim?0:restante,fim}));
+    } catch { /* continua em memória */ }
+  },[duracao,pausa,longa,fase,fim,restante]);
   const audio = useRef(null);
   const [som, definirSom] = useState(true);
   const [aviso, avisar] = useState('');
@@ -124,15 +120,18 @@ export function Foco() {
     },250);
     return () => clearInterval(timer);
   }, [fim,fase,duracao,pausa,som]);
-  return <div className="ce-foco"><p>O temporizador fica ativo enquanto esta janela estiver aberta.</p>
-    <div className="ce-form">{[['Estudo',duracao,configurar],['Pausa',pausa,configurarPausa]].map(([tipo,n,set]) =>
+  return <div className="ce-foco"><p>Reabra o modo foco nesta aba para conferir o tempo restante. O alerta toca apenas com o painel aberto.</p>
+    <div className="ce-form">{[['Estudo',duracao,configurar],['Pausa',pausa,configurarPausa],['Pausa longa',longa,configurarLonga]].map(([tipo,n,set]) =>
       <label key={tipo}>{tipo} em minutos<input disabled={Boolean(fim)} type="number" min="1" max="120" value={n} onChange={e => {
-        const valor=Math.max(1,Math.min(120,Number(e.target.value))); set(valor); if(tipo===fase) contar(valor*60);
+        const valor=Math.max(1,Math.min(120,Math.round(Number(e.target.value)))); set(valor); if(tipo===fase) contar(valor*60);
       }}/></label>)}</div>
+    <div>{[['Estudo',duracao],['Pausa',pausa],['Pausa longa',longa]].map(([nome,tempo])=>
+      <button key={nome} disabled={Boolean(fim)} aria-pressed={nome===fase} onClick={()=>{alternar(nome); contar(tempo*60); avisar('');}}>{nome}</button>)}</div>
     <strong role="timer">{String(Math.floor(restante/60)).padStart(2,'0')}:{String(restante%60).padStart(2,'0')}</strong>
     <label><input type="checkbox" checked={som} onChange={e => { definirSom(e.target.checked); if (e.target.checked) prepararSom(); }} /> Som suave ao terminar</label><p role="status">{aviso}</p>
-    <button onClick={() => { avisar(''); if (!fim && som) prepararSom(); iniciar(fim ? null : Date.now()+restante*1000); }}>{fim ? 'Pausar' : 'Iniciar'} · {fase}</button>
+    <button onClick={() => { avisar(''); if (!fim && som) prepararSom(); if(fim) contar(Math.max(1,Math.ceil((fim-Date.now())/1000))); iniciar(fim ? null : Date.now()+restante*1000); }}>{fim ? 'Pausar' : 'Iniciar'} · {fase}</button>
     <button onClick={() => {iniciar(null); alternar('Estudo'); contar(duracao*60);}}>Reiniciar</button>
+    <button onClick={()=>{iniciar(null); alternar('Estudo'); contar(duracao*60); avisar('Sessão encerrada.');}}>Encerrar sessão</button>
   </div>;
 }
 
