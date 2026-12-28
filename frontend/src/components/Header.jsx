@@ -11,6 +11,7 @@ const links = [
   { to: '/busca', label: 'Buscar' },
   { to: '/calendario', label: 'Calendário' },
   { to: '/jornal', label: 'Jornal do GEA' },
+  { to: '/vestibulares', label: 'Vestibulares' },
   { to: '/estudos', label: 'Central de Estudos' },
   { to: '/participacao', label: 'Central de sugestões' },
   { to: '/coordenacao', label: 'Coordenação' },
@@ -98,4 +99,5 @@ export default function Header() {
     </header>
   );
 }
+
 

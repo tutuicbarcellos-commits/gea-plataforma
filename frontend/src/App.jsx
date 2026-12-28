@@ -5,6 +5,7 @@ import RequireAuth from './components/RequireAuth.jsx';
 import HomePage from './pages/HomePage.jsx';
 import PlaceholderPage from './pages/PlaceholderPage.jsx';
 
+const Vestibulares = lazy(() => import('./pages/Vestibulares.jsx'));
 const EstudosPage = lazy(() => import('./pages/EstudosPage.jsx'));
 const CalendarPage = lazy(() => import('./pages/CalendarPage.jsx'));
 const JornalPage = lazy(() => import('./pages/JornalPage.jsx'));
@@ -34,6 +35,7 @@ export default function App() {
           <Route path="busca" element={<SearchPage />} />
           <Route path="entrar" element={<LoginPage />} />
           <Route path="area-do-estudante" element={<RequireAuth><StudentAreaPage /></RequireAuth>} />
+          <Route path="vestibulares" element={<Vestibulares />} />
           <Route path="estudos" element={<RequireAuth><EstudosPage /></RequireAuth>} />
           <Route path="admin" element={<RequireAuth admin><AdminPage /></RequireAuth>} />
           <Route path="*" element={<PlaceholderPage titulo="Página não encontrada" />} />
@@ -42,3 +44,4 @@ export default function App() {
     </Suspense>
   );
 }
+

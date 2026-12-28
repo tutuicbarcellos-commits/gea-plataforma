@@ -1,0 +1,17 @@
+.vest-gea{max-width:1150px;margin:auto;color:var(--color-deep)}
+.vest-gea>header{background:linear-gradient(120deg,#082077,#0055ed);color:white;padding:clamp(18px,3vw,36px);border-radius:20px}
+.vest-gea h1{color:inherit;margin:6px 0;font-size:clamp(1.6rem,3vw,2.6rem)}
+.vest-gea h2{margin:0 0 12px;font-size:1.3rem}
+.vest-gea button{border:1px solid #cedbef;background:white;color:#10143f;border-radius:12px;font:700 .95rem var(--font-body);padding:12px 18px;min-height:44px;cursor:pointer;margin:4px 6px 4px 0}
+.vest-gea header button[aria-pressed=true]{background:#ffda00;border-color:#ffda00}
+.vest-corpo{display:grid;grid-template-columns:minmax(215px,1fr) minmax(0,2fr);gap:18px;margin-top:18px;align-items:start}
+.vest-corpo>section,.vest-treino{background:white;border:1px solid var(--color-border);border-radius:18px;box-shadow:var(--shadow-card);padding:20px}
+.vest-corpo section button{width:100%;text-align:left}
+.vest-corpo button[aria-pressed=true],.vest-gea .vest-principal{background:#004bda;color:white}
+.vest-gea a{display:block;margin-top:16px;color:#003eb6}
+.vest-gea details{margin-top:16px;border-top:1px solid #dbe3ef;padding-top:14px}
+.vest-gea summary{cursor:pointer;font-weight:700}
+.vest-gea progress{width:100%;accent-color:#0055ed}
+.vest-treino small{color:#405976;display:block;margin-bottom:6px}
+.vest-treino h3{font-size:1.25rem;line-height:1.5}
+@media(max-width:760px){.vest-corpo{grid-template-columns:1fr}.vest-corpo section button{width:auto;padding:9px;font-size:.85rem}.vest-corpo>section,.vest-treino{padding:14px}}
