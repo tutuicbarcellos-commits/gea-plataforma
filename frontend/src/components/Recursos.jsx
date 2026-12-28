@@ -1,5 +1,6 @@
+import Offline from './Offline.jsx';
 import { useEffect, useState } from 'react';
-import { Bell, Users, BookOpen } from 'lucide-react';
+import { Bell, Users, BookOpen, Download } from 'lucide-react';
 import { Link, useLocation } from 'react-router-dom';
 import { supabase } from '../lib/supabase.js';
 import { useAuth } from '../hooks/useAuth.jsx';
@@ -94,10 +95,11 @@ export default function Recursos(){
  const alternar=p=>abrir(painel===p?'':p);
  return <section className="gea-utils" aria-label="Ferramentas do Conecta">
  <div className="gea-opcoes">
+ <button aria-expanded={painel==="offline"} onClick={()=>alternar("offline")}><Download size={17}/>Estudos offline</button>
  <button aria-expanded={painel==='sala'} onClick={()=>alternar('sala')}><Users size={17}/>Salas de estudo</button>
  <button aria-expanded={painel==='avisos'} onClick={()=>alternar('avisos')}><Bell size={17}/>Avisos</button>
  <button aria-pressed={modo} onClick={()=>mudar(!modo)}><BookOpen size={17}/>{modo?'Leitura facilitada ativa':'Leitura facilitada'}</button></div>
- {painel&&<div className="gea-recurso"><h2>{painel==='sala'?'Salas de estudo':'Notificações no celular'}</h2>
+ {painel==="offline"?<Offline key={id} id={id}/>:painel&&<div className="gea-recurso"><h2>{painel==='sala'?'Salas de estudo':'Notificações no celular'}</h2>
  {!id?<Link to="/entrar">Entrar para continuar</Link>:painel==='sala'?<Salas key={id} id={id}/>:<Avisos/>}</div>}
  </section>
 }
