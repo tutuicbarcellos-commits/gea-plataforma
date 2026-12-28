@@ -1,0 +1,17 @@
+.conecta-install-menu-icon { border-radius: 5px; flex: none; }
+.conecta-install-banner { display: none; }
+@media (max-width: 767px) {
+  .conecta-install-banner { display: grid; gap: 12px; margin: 0 0 16px; padding: 14px; border: 1px solid var(--color-border); border-radius: var(--radius-md); background: var(--color-white); color: var(--color-deep); box-shadow: var(--shadow-card); }
+  .conecta-install-intro { display: grid; grid-template-columns: 52px minmax(0, 1fr) 44px; align-items: center; gap: 10px; }
+  .conecta-install-intro img { display: block; border-radius: 13px; }
+  .conecta-install-intro strong { display: block; font-size: 1rem; line-height: 1.25; }
+  .conecta-install-banner p { margin: 4px 0 0; color: var(--color-muted); font-size: .88rem; line-height: 1.45; }
+  .conecta-install-banner button { cursor: pointer; min-height: 44px; border-radius: 10px; font: 700 .875rem var(--font-body); }
+  .conecta-install-close { display: grid; place-items: center; border: 0; background: transparent; color: var(--color-deep); }
+  .conecta-install-actions { display: flex; gap: 8px; flex-wrap: wrap; }
+  .conecta-install-primary { display: inline-flex; align-items: center; justify-content: center; gap: 7px; padding: 9px 12px; flex: 1; border: 1px solid var(--color-blue); background: var(--color-blue); color: white; }
+  .conecta-install-later { background: var(--color-white); color: var(--color-deep); border: 1px solid var(--color-border); padding: 9px 12px; }
+  .conecta-install-help:not([hidden]) { padding: 10px 12px; border-radius: 10px; background: var(--color-surface-tint); }
+  .conecta-install-help p { margin: 0; }
+  .conecta-install-banner button:focus-visible { outline: 3px solid var(--color-yellow); outline-offset: 2px; }
+}

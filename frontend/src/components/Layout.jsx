@@ -7,9 +7,11 @@ import Sidebar from './Sidebar.jsx';
 import Topbar from './Topbar.jsx';
 import Footer from './Footer.jsx';
 import CookieNotice from './CookieNotice.jsx';
+import { AvisoInstalacao, InstalacaoProvider } from './AdicionarTelaInicial.jsx';
 
 export default function Layout() {
   return (
+    <InstalacaoProvider>
     <div className="app-shell">
       <a className="skip-link" href="#conteudo">Pular para o conteúdo</a>
       <Sidebar />
@@ -17,6 +19,7 @@ export default function Layout() {
         <Topbar />
         <Header />
         <main id="conteudo" className="site-main">
+          <AvisoInstalacao />
           <Outlet />
         </main>
         <Footer />
@@ -27,6 +30,7 @@ export default function Layout() {
       </nav>
       <CookieNotice />
     </div>
+    </InstalacaoProvider>
   );
 }
 
