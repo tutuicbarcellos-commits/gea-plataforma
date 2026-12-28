@@ -13,3 +13,14 @@
 .vp-semana strong{color:#0044bd}
 .vp-box button:hover{border-color:#004bcd}
 .vp-box [role=alert]{color:#a11919}
+.vp-box select{font:inherit;padding:10px;border-radius:10px;border:1px solid #8594ae;background:white;color:var(--color-deep)}
+.vp-box summary{cursor:pointer;padding:10px 0;color:#0044bd;font-weight:700}
+.vp-box details article{border-top:1px solid var(--color-border);padding:12px 0}
+.vp-box details h4{margin:0}
+.vp-semana>div>button{width:100%;margin-bottom:6px}
+.vp-box progress{max-width:100%;accent-color:#004bcd}
+.vp-box select{max-width:100%}
+.vp-foco{line-height:1.7;letter-spacing:.015em}
+.vp-foco fieldset button{display:block;width:100%;text-align:left;margin-bottom:10px}
+.vp-foco .vp-semana{grid-template-columns:1fr}
+.vp-box button:focus-visible,.vp-box summary:focus-visible{outline:3px solid #0056c9;outline-offset:3px}
