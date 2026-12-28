@@ -1,3 +1,4 @@
+import PerfilVest from "../components/PerfilVest.jsx";
 import {useState} from 'react';
 import {useSearchParams} from 'react-router-dom';
 import {ExternalLink,GraduationCap} from 'lucide-react';
@@ -34,6 +35,7 @@ export default function Vestibulares(){
  <header><GraduationCap size={40} aria-hidden="true"/><h1>Central de Vestibulares</h1>
  <p>Escolha uma prova e treine com os cartões do Conecta.</p>
  {Object.entries(provas).map(([k,v])=><button key={k} aria-pressed={id===k} onClick={()=>set({prova:k})}>{v.nome}</button>)}</header>
+ <PerfilVest provas={provas} iniciar={(prova,tema)=>set({prova,tema})}/>
  <div className="vest-corpo"><section><h2>Temas para revisar</h2>
  {p.temas.map(t=><button key={t} aria-pressed={tema===t} onClick={()=>set({prova:id,tema:t})}>{t}</button>)}
  <a href={p.url} target="_blank" rel="noreferrer">{p.fonte} <ExternalLink size={15}/></a></section>

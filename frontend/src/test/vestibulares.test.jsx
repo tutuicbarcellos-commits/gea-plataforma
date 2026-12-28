@@ -1,3 +1,5 @@
+import {vi} from 'vitest';
+vi.mock('../hooks/useAuth.jsx',()=>({useAuth:()=>({session:null})}));
 import {it,expect} from 'vitest';
 import {render,screen,fireEvent} from '@testing-library/react';
 import {MemoryRouter} from 'react-router-dom';
