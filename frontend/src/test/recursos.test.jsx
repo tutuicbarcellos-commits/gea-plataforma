@@ -1,0 +1,12 @@
+import {it,expect,vi,afterEach} from 'vitest';
+import {render,screen,fireEvent,cleanup} from '@testing-library/react';
+import {MemoryRouter} from 'react-router-dom';
+import Recursos from '../components/Recursos.jsx';
+const state=vi.hoisted(()=>({session:null}));
+vi.mock('../hooks/useAuth.jsx',()=>({useAuth:()=>state}));
+vi.mock('../lib/supabase.js',()=>({supabase:{from:(table)=>{const q={select:()=>q,eq:()=>q,like:()=>q,maybeSingle:async()=>({data:{ano:9}}),order:()=>table==='estudos_curriculo'?{data:[{disciplina:'Matemática'}]}:q,limit:async()=>({data:[{id:'a',titulo:'[Sala] Pergunta · Raízes',assunto:'Raízes',resumo:'Como resolver?'},{titulo:'[Sala] Resposta a',resumo:'Use a fórmula.'}]})};return q}}}));
+const abrir=()=>render(<MemoryRouter><Recursos/></MemoryRouter>);
+afterEach(()=>{cleanup();state.session=null;localStorage.clear()});
+it('preserva leitura e permite desligar',()=>{abrir();fireEvent.click(screen.getByText('Leitura facilitada'));expect(document.documentElement.classList.contains('gea-leitura')).toBe(true);cleanup();abrir();fireEvent.click(screen.getByText('Leitura facilitada ativa'));expect(localStorage.getItem('gea-leitura')).toBe('nao')});
+it('exige sessão para avisos e salas',()=>{abrir();for(const nome of ['Avisos','Salas de estudo']){fireEvent.click(screen.getByText(nome));expect(screen.getByText('Entrar para continuar')).toBeTruthy()}});
+it('organiza perguntas e respostas do ano',async()=>{state.session={user:{id:'teste'}};abrir();fireEvent.click(screen.getByText('Salas de estudo'));expect(await screen.findByText('Como resolver?')).toBeTruthy();expect(screen.getByText('Use a fórmula.')).toBeTruthy();fireEvent.click(screen.getByText('Responder'));expect(screen.getByText('Sua resposta')).toBeTruthy()});

@@ -1,3 +1,4 @@
+import Recursos from './Recursos.jsx';
 import '../styles/navegacao-conecta.css';
 import { NavLink } from 'react-router-dom';
 import { House, BookOpen, CalendarDays, Newspaper, Menu } from 'lucide-react';
@@ -20,6 +21,7 @@ export default function Layout() {
         <Header />
         <main id="conteudo" className="site-main">
           <AvisoInstalacao />
+          <Recursos />
           <Outlet />
         </main>
         <Footer />
@@ -33,5 +35,6 @@ export default function Layout() {
     </InstalacaoProvider>
   );
 }
+
 
 
